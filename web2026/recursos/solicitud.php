@@ -26,6 +26,7 @@ $clean = fn($v, $n) => mb_substr(trim(preg_replace('/[\r\n\t]+/', ' ', strip_tag
 $nombre  = $clean($in['nombre'] ?? '', 80);
 $empresa = $clean($in['empresa'] ?? '', 120);
 $email   = $clean($in['email'] ?? '', 120);
+$telefono = $clean($in['telefono'] ?? '', 25);
 $web     = $clean($in['web'] ?? '', 200);
 $mensaje = mb_substr(trim(strip_tags((string)($in['mensaje'] ?? ''))), 0, 1500);
 $servicios = ['Auditoría GEO (ChatGPT y buscadores con IA)', 'Posicionamiento SEO en Google', 'Diseño web optimizado',
@@ -34,17 +35,19 @@ $servicio = in_array($in['servicio'] ?? '', $servicios, true) ? $in['servicio'] 
 $acepta = !empty($in['acepta']);
 
 if ($nombre === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $fail('Escribe tu nombre y un email válido.', 422);
+$telDig = preg_replace('/\D+/', '', $telefono);
+if (!preg_match('/^\+?[\d\s().-]{9,25}$/', $telefono) || strlen($telDig) < 9 || strlen($telDig) > 15) $fail('Escribe un teléfono válido para que podamos llamarte.', 422);
 if ($web !== '' && !preg_match('#^(https?://)?[a-z0-9.-]+\.[a-z]{2,}(/.*)?$#i', $web)) $fail('Revisa la dirección de la web (o déjala en blanco).', 422);
 if (!$acepta) $fail('Necesitamos que aceptes la política de privacidad para poder responderte.', 422);
 
 // Registro fuera de la carpeta pública (protegido contra fórmulas al abrirlo en Excel)
 $row = array_map(fn($v) => preg_match('/^[=+\-@]/', (string)$v) ? "'" . $v : $v,
-    [date('c'), $nombre, $empresa, $email, $web, $servicio, str_replace(["\r", "\n"], ' ', $mensaje), 'acepta_privacidad']);
+    [date('c'), $nombre, $empresa, $email, $web, $servicio, str_replace(["\r", "\n"], ' ', $mensaje), 'acepta_privacidad', $telefono]);
 $fp = fopen(tg_data_dir() . '/solicitudes-web.csv', 'a');
 if ($fp) { flock($fp, LOCK_EX); fputcsv($fp, $row, ';'); flock($fp, LOCK_UN); fclose($fp); }
 
 $cuerpo = "Nueva solicitud desde innovai.es/auditoria-gratuita.html\n\n"
-    . "Nombre: $nombre\nEmpresa: " . ($empresa ?: '—') . "\nEmail: $email\nWeb: " . ($web ?: '—') . "\nServicio: $servicio\n\n"
+    . "Nombre: $nombre\nEmpresa: " . ($empresa ?: '—') . "\nEmail: $email\nTeléfono: $telefono\nWeb: " . ($web ?: '—') . "\nServicio: $servicio\n\n"
     . "Mensaje:\n" . ($mensaje ?: '—') . "\n\nHa aceptado la política de privacidad para que le contactemos sobre esta solicitud.\n";
 tg_mail('info@innovai.es', "📩 Solicitud web: $servicio · $nombre", $cuerpo, $email, 'innovAI web');
 tg_mail('prospeccion@innovai.es', "📩 Solicitud web: $servicio · $nombre", $cuerpo, $email, 'innovAI web'); // copia para el seguimiento automático
