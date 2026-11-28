@@ -73,21 +73,28 @@ function prosp_imap(int $dias, int $max, string $de): array {
     try {
         fgets($fp, 1024);
         $q('LOGIN "' . addcslashes(PROSP_USER, '"\\') . '" "' . addcslashes($pass, '"\\') . '"');
-        $q('SELECT INBOX');
+        // Bandeja de entrada y, si existe, la carpeta de correo no deseado (por si un aviso cae ahí)
+        $folders = ['INBOX'];
+        if (preg_match_all('/^\* LIST \([^)]*\) "[^"]*" "?([^"\r\n]+)"?/m', $q('LIST "" "*"'), $lm))
+            foreach ($lm[1] as $fn) if (preg_match('/junk|spam|no deseado/i', $fn)) $folders[] = $fn;
         $crit = 'SINCE ' . date('d-M-Y', strtotime("-$dias days")) . ($de !== '' ? ' FROM "' . addcslashes($de, '"\\') . '"' : '');
+        $res = [];
+        foreach ($folders as $folder) {
+        $q('SELECT "' . addcslashes($folder, '"\\') . '"');
         preg_match('/\* SEARCH([\d ]*)/', $q("UID SEARCH $crit"), $m);
         $uids = array_slice(array_reverse(array_filter(explode(' ', trim($m[1] ?? '')))), 0, $max);
-        $res = [];
         foreach ($uids as $uid) {
             $raw = $q("UID FETCH $uid (FLAGS BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO)] BODY.PEEK[TEXT]<0.12000>)");
             $parts = preg_split('/\{\d+\}\r\n/', $raw);
             $hdr = $parts[1] ?? ''; $body = $parts[2] ?? '';
             $get = function (string $k) use ($hdr) { return preg_match('/^' . $k . ':\s*(.*(?:\r\n[ \t].*)*)/mi', $hdr, $mm) ? trim(iconv_mime_decode(preg_replace('/\r\n[ \t]+/', ' ', $mm[1]), ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')) : ''; };
             $res[] = ['uid' => (int)$uid, 'fecha' => $get('Date'), 'de' => $get('From'), 'para' => $get('To'), 'cc' => $get('Cc'), 'asunto' => $get('Subject'),
-                'message_id' => $get('Message-ID'), 'en_respuesta_a' => $get('In-Reply-To'), 'leido' => str_contains($raw, '\\Seen'), 'texto' => prosp_text($body)];
+                'message_id' => $get('Message-ID'), 'en_respuesta_a' => $get('In-Reply-To'), 'carpeta' => $folder, 'leido' => str_contains($raw, '\\Seen'), 'texto' => prosp_text(rtrim($body, ") \r\n"))];
+        }
         }
         $q('LOGOUT');
-        return $res;
+        usort($res, fn($x, $y) => strtotime($y['fecha'] ?: '0') <=> strtotime($x['fecha'] ?: '0'));
+        return array_slice($res, 0, $max);
     } finally { @fclose($fp); }
 }
 /** Saca texto legible del cuerpo (texto plano, base64 o quoted-printable; quita el HTML). */
