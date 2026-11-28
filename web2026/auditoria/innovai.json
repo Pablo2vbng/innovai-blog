@@ -58,5 +58,9 @@
  "datos_seo_html": "<table class='t'><thead><tr><th>Búsqueda (últimos 28 días)</th><th>Posición media · impresiones · clics</th></tr></thead><tbody>\n<tr><td>innovai</td><td>1,6 · 37 · 9 — le encuentran por su marca</td></tr>\n<tr><td>diseño web la safor</td><td>8,6 · 17 · 1 — búsqueda de servicio, a punto de subir</td></tr>\n<tr><td>tarjeta nfc google</td><td>8 · 41 · 1 — producto con demanda</td></tr>\n</tbody></table><p class='small' style='padding:2mm 3mm'>Fuente: Search Console. Para un cliente sin acceso: búsquedas probadas en Google y si aparece o no.</p>",
  "datos_geo_html": "<ul class='dot'><li>robots.txt abierto a los rastreadores de IA.</li><li>llms.txt y datos estructurados de organización y preguntas frecuentes.</li><li>Respuesta de ChatGPT/Gemini por su sector y zona: no comprobada.</li></ul>",
  "oportunidades_html": "<ul class='dot'><li>Página por servicio y comarca.</li><li>Reseñas constantes con QR/NFC.</li><li>Alta en directorios donde están sus competidores.</li></ul>",
- "nfc_html": "<p style='font-size:9.4pt'><b>Soporte NFC de reseñas</b> (desde 24,95 €; 99 € con la ficha configurada) para pedir reseñas a cada cliente.</p>"
+ "nfc_html": "<p style='font-size:9.4pt'><b>Soporte NFC de reseñas</b> (desde 24,95 €; 99 € con la ficha configurada) para pedir reseñas a cada cliente.</p>",
+ "perfil_html": "<p>Agencia de webs, SEO, GEO e IA en Benigànim (Valencia).</p>",
+ "presencia_html": "<p class='small' style='padding:3mm'>Ejemplo corto.</p>",
+ "web_check_html": "<ul class='dot'><li>HTTPS, móvil, datos estructurados: sí.</li></ul>",
+ "veredicto_web_html": "<b style='color:#fff'>Veredicto: web buena</b>"
 }
