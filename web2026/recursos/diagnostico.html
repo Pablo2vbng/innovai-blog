@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diagnóstico gratuito de tu presencia en Google y la IA | innovAI</title>
+<meta name="description" content="Responde 6 preguntas rápidas y recibe gratis un diagnóstico de tu web y de tu presencia en Google y en la inteligencia artificial. Sin compromiso.">
+<link rel="canonical" href="https://innovai.es/diagnostico.html">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/img/logo-innovai.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Figtree;src:url(/fonts/Figtree-var.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#16202E;--mut:#4B5563;--soft:#6B7280;--paper:#FAFAF7;--line:rgba(22,32,46,.12);--acc:#C2410C;--acc-soft:#FFF4EC;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100dvh}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,40px);max-width:1100px;width:100%;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.brand img{width:30px;height:30px}
+.help{font-size:14px;color:var(--soft);text-decoration:none}
+.help b{color:var(--ink)}
+.bar{height:4px;background:rgba(22,32,46,.08);max-width:640px;width:calc(100% - 36px);margin:8px auto 0;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .35s ease}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(28px,8vh,90px) 18px 40px}
+.step{width:100%;max-width:640px;display:none;animation:in .35s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.n{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.n:before{content:"";width:22px;height:2px;background:var(--acc)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:800}
+.sub{color:var(--mut);font-size:17px;line-height:1.5;margin-top:12px}
+.field{margin-top:28px}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:inherit;font-size:20px;padding:18px 18px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(22,32,46,.08)}
+.opts{display:grid;gap:10px;margin-top:26px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:600;padding:16px 18px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover{border-color:var(--ink)}
+.opt:active{transform:scale(.99)}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--soft);font-weight:700}
+.opt.sel .k{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.btn{font:inherit;font-size:17px;font-weight:700;padding:15px 26px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:opacity .2s,transform .1s}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;cursor:default}
+.link{font:inherit;font-size:15px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:6px 0}
+.tip{font-size:13px;color:var(--soft)}
+.back{font:inherit;font-size:14px;background:none;border:0;color:var(--soft);cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:22px;padding:0}
+.back:hover{color:var(--ink)}
+.err{color:#B91C1C;font-size:15px;margin-top:10px;min-height:1em}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:14px;color:var(--mut);line-height:1.45;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--ink);flex:none}
+.legal{font-size:12px;color:var(--soft);margin-top:16px;line-height:1.5}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;margin:0 auto 22px}
+.ok svg{width:30px;height:30px}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:34px;font-size:14px;color:var(--soft)}
+.trust span{display:flex;align-items:center;gap:6px}
+.trust svg{width:16px;height:16px;color:var(--acc)}
+footer{text-align:center;font-size:12px;color:var(--soft);padding:18px}
+footer a{color:var(--soft)}
+@media (max-width:520px){input[type=text],input[type=email],input[type=tel]{font-size:18px;padding:16px}.opt{font-size:16px;padding:14px 16px}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/img/logo-innovai.svg" alt=""><span>innovai</span></a>
+  <a class="help" href="tel:+34601689709">¿Dudas? <b>601 68 97 09</b></a>
+</header>
+<div class="bar" aria-hidden="true"><i id="pb"></i></div>
+
+<main>
+<form id="f" novalidate autocomplete="on">
+  <input class="hp" type="text" name="web2" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <!-- 0 -->
+  <section class="step on" data-k="intro">
+    <div class="n">Diagnóstico gratuito</div>
+    <h1>¿Te encuentran tus clientes en Google y en la inteligencia artificial?</h1>
+    <p class="sub">Responde 6 preguntas rápidas y un especialista de innovAI revisará tu caso y te llamará para explicártelo. Gratis y sin compromiso.</p>
+    <div class="row"><button type="button" class="btn" data-next>Empezar <span aria-hidden="true">→</span></button><span class="tip">Menos de 1 minuto</span></div>
+    <div class="trust">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Gratis</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Sin compromiso</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Te atiende una persona</span>
+    </div>
+  </section>
+
+  <!-- 1 web -->
+  <section class="step" data-k="web">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">1 de 6</div>
+    <h1>¿Cuál es la web de tu negocio?</h1>
+    <div class="field"><input type="text" name="web" inputmode="url" autocomplete="url" placeholder="minegocio.es" maxlength="200"></div>
+    <div class="err"></div>
+    <div class="row"><button type="button" class="btn" data-next>Siguiente <span aria-hidden="true">→</span></button><button type="button" class="link" data-noweb>Todavía no tengo web</button></div>
+  </section>
+
+  <!-- 2 negocio -->
+  <section class="step" data-k="empresa">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">2 de 6</div>
+    <h1>¿A qué se dedica tu negocio y dónde?</h1>
+    <div class="field"><input type="text" name="empresa" autocomplete="organization" placeholder="Ej.: peluquería en Ontinyent" maxlength="120" required></div>
+    <div class="err"></div>
+    <div class="row"><button type="button" class="btn" data-next>Siguiente <span aria-hidden="true">→</span></button><span class="tip">Pulsa Intro ↵</span></div>
+  </section>
+
+  <!-- 3 objetivo -->
+  <section class="step" data-k="servicio">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">3 de 6</div>
+    <h1>¿Qué te gustaría conseguir?</h1>
+    <div class="opts" role="radiogroup">
+      <button type="button" class="opt" data-v="Diseño web optimizado"><span class="k">A</span>Una web nueva o renovar la que tengo</button>
+      <button type="button" class="opt" data-v="Posicionamiento SEO en Google"><span class="k">B</span>Salir más arriba en Google</button>
+      <button type="button" class="opt" data-v="Auditoría GEO (ChatGPT y buscadores con IA)"><span class="k">C</span>Que ChatGPT y la IA recomienden mi negocio</button>
+      <button type="button" class="opt" data-v="SEO local y Google Business"><span class="k">D</span>Más reseñas y clientes de mi zona</button>
+      <button type="button" class="opt" data-v="Inteligencia artificial y automatización"><span class="k">E</span>Atender clientes y automatizar con IA</button>
+      <button type="button" class="opt" data-v="Diagnóstico completo (no sabe qué necesita)"><span class="k">F</span>No lo tengo claro, aconsejadme</button>
+    </div>
+    <input type="hidden" name="servicio">
+  </section>
+
+  <!-- 4 nombre -->
+  <section class="step" data-k="nombre">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">4 de 6</div>
+    <h1>¿Cómo te llamas?</h1>
+    <div class="field"><input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre" maxlength="80" required></div>
+    <div class="err"></div>
+    <div class="row"><button type="button" class="btn" data-next>Siguiente <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <!-- 5 teléfono -->
+  <section class="step" data-k="telefono">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">5 de 6</div>
+    <h1 data-hi>¿A qué teléfono te llamamos?</h1>
+    <p class="sub">Solo para explicarte tu diagnóstico. Nada de llamadas comerciales insistentes.</p>
+    <div class="field"><input type="tel" name="telefono" inputmode="tel" autocomplete="tel" placeholder="600 00 00 00" maxlength="25" required></div>
+    <div class="err"></div>
+    <div class="row"><button type="button" class="btn" data-next>Siguiente <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <!-- 6 email -->
+  <section class="step" data-k="email">
+    <button type="button" class="back" data-back>← Atrás</button>
+    <div class="n">6 de 6</div>
+    <h1>Por último, ¿tu correo electrónico?</h1>
+    <div class="field"><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="nombre@minegocio.es" maxlength="120" required></div>
+    <label class="chk"><input type="checkbox" name="acepta" value="1"><span>He leído la <a href="/#privacidad" target="_blank" rel="noopener">política de privacidad</a> y acepto que innovAI me contacte por teléfono o correo sobre esta solicitud.</span></label>
+    <div class="err"></div>
+    <div class="row"><button type="submit" class="btn" id="send">Pedir mi diagnóstico gratis</button></div>
+    <p class="legal">Responsable: Pablo Vidal Vidal (innovAI). Finalidad: atender tu solicitud. No cedemos tus datos a terceros. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiendo a info@innovai.es.</p>
+  </section>
+
+  <!-- fin -->
+  <section class="step done" data-k="fin">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg></div>
+    <h1>¡Gracias, <span id="nm"></span>!</h1>
+    <p class="sub">Hemos recibido tu solicitud. Un especialista de innovAI revisará tu caso y te llamará en breve.</p>
+    <div class="row" style="justify-content:center"><a class="btn" href="/">Volver a innovai.es</a></div>
+  </section>
+</form>
+</main>
+
+<footer>© innovAI · Pablo Vidal Vidal · Benigànim (Valencia) · <a href="/#privacidad">Privacidad</a> · <a href="/#aviso-legal">Aviso legal</a></footer>
+
+<script>
+(() => {
+  const f = document.getElementById('f');
+  const steps = [...f.querySelectorAll('.step')];
+  const pb = document.getElementById('pb');
+  let i = 0;
+  const show = n => {
+    steps[i].classList.remove('on'); i = n; steps[i].classList.add('on');
+    pb.style.width = Math.round(i / (steps.length - 1) * 100) + '%';
+    const inp = steps[i].querySelector('input[type=text],input[type=email],input[type=tel]');
+    if (inp && window.matchMedia('(min-width:700px)').matches) setTimeout(() => inp.focus(), 60);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+  const err = (m) => { const e = steps[i].querySelector('.err'); if (e) e.textContent = m || ''; };
+  const val = n => (f.elements[n].value || '').trim();
+  const check = () => {
+    const k = steps[i].dataset.k; err('');
+    if (k === 'web') { const w = val('web'); if (w && !/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/i.test(w)) return err('Escribe una web válida, por ejemplo minegocio.es'), false; }
+    if (k === 'empresa' && val('empresa').length < 3) return err('Cuéntanos en pocas palabras a qué te dedicas.'), false;
+    if (k === 'nombre' && val('nombre').length < 2) return err('Escribe tu nombre.'), false;
+    if (k === 'telefono') { const d = val('telefono').replace(/\D/g, ''); if (d.length < 9 || d.length > 15) return err('Escribe un teléfono válido.'), false; }
+    if (k === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) return err('Escribe un correo válido.'), false;
+      if (!f.elements.acepta.checked) return err('Marca la casilla de privacidad para poder atenderte.'), false;
+    }
+    return true;
+  };
+  f.addEventListener('click', ev => {
+    const t = ev.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-next')) { if (check()) show(i + 1); }
+    else if (t.hasAttribute('data-back')) show(i - 1);
+    else if (t.hasAttribute('data-noweb')) { f.elements.web.value = ''; f.elements.web.dataset.none = '1'; show(i + 1); }
+    else if (t.classList.contains('opt')) {
+      steps[i].querySelectorAll('.opt').forEach(o => o.classList.remove('sel')); t.classList.add('sel');
+      f.elements.servicio.value = t.dataset.v; setTimeout(() => show(i + 1), 220);
+    }
+  });
+  f.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT') return;
+    ev.preventDefault();
+    if (steps[i].dataset.k === 'email') f.requestSubmit(); else if (check()) show(i + 1);
+  });
+  // atajos A-F en la pregunta de opciones
+  document.addEventListener('keydown', ev => {
+    if (steps[i].dataset.k !== 'servicio') return;
+    const o = steps[i].querySelectorAll('.opt')['ABCDEF'.indexOf(ev.key.toUpperCase())]; if (o) o.click();
+  });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); if (!check()) return;
+    const b = document.getElementById('send'); b.disabled = true; b.textContent = 'Enviando…';
+    const q = new URLSearchParams(location.search);
+    const utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
+    const quiere = f.querySelector('.opt.sel');
+    const data = {
+      nombre: val('nombre'), email: val('email'), telefono: val('telefono'), web: val('web'),
+      empresa: val('empresa'), servicio: val('servicio') || 'Diagnóstico completo (no sabe qué necesita)',
+      mensaje: 'Negocio: ' + val('empresa') + '\nQuiere: ' + (quiere ? quiere.textContent.slice(1).trim() : '—') + '\nWeb: ' + (val('web') || 'No tiene web') + (utm ? '\nOrigen: ' + utm : '') + '\n(Formulario paso a paso de innovai.es/diagnostico.html)',
+      acepta: true, web2: f.elements.web2.value
+    };
+    try {
+      const r = await fetch('/solicitud.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(data)});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) throw new Error(d.error || 'No se ha podido enviar. Vuelve a intentarlo o llámanos al 601 68 97 09.');
+      document.getElementById('nm').textContent = val('nombre').split(' ')[0];
+      if (window.gtag) gtag('event', 'generate_lead', {form: 'diagnostico'});
+      show(steps.length - 1);
+    } catch (x) { err(x.message); b.disabled = false; b.textContent = 'Pedir mi diagnóstico gratis'; }
+  });
+  // GA4 solo con consentimiento previo (misma clave que el resto de la web)
+  try { const c = JSON.parse(localStorage.getItem('innovai_consent') || 'null'); if (c && c.analytics && c.v >= 2) {
+    const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-PYS6DJLTRM'; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', 'G-PYS6DJLTRM');
+  } } catch (e) {}
+})();
+</script>
+</body>
+</html>
