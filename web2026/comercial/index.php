@@ -44,13 +44,13 @@ function csv_rows(string $file): array {
     fclose($fp); return $out;
 }
 function importar(): void {
-    $leads = cget('leads', []); $n = 0;
+    $leads = cget('leads', []); $n = 0; $borr = cget('eliminados', []);
     $base = hub_data_dir() . '/test-geo';
     foreach (csv_rows("$base/solicitudes-web.csv") as $r) {
         if (count($r) < 6) continue;
         [$f, $nom, $emp, $mail, $web, $serv] = $r; $msg = $r[6] ?? ''; $tel = $r[8] ?? '';
         if (stripos($nom, 'prueba') !== false) continue;
-        $id = substr(sha1("web|$f|$mail"), 0, 10); if (isset($leads[$id])) continue;
+        $id = substr(sha1("web|$f|$mail"), 0, 10); if (isset($leads[$id]) || isset($borr[$id])) continue;
         $leads[$id] = ['id' => $id, 'fecha' => date('Y-m-d H:i', strtotime($f) ?: time()), 'origen' => str_contains($msg, 'diagnostico.html') ? 'Diagnóstico paso a paso' : 'Formulario de auditoría',
             'nombre' => $nom, 'empresa' => $emp, 'email' => $mail, 'telefono' => $tel, 'web' => $web, 'servicio' => $serv, 'mensaje' => $msg,
             'estado' => 'nuevo', 'asignado' => null, 'proxima' => null, 'venta' => null, 'acciones' => []]; $n++;
@@ -59,7 +59,7 @@ function importar(): void {
         if (count($r) < 6) continue;
         [$f, $nom, $mail, $tel, $neg, $web] = $r; $score = $r[6] ?? '';
         if (stripos($nom, 'prueba') !== false) continue;
-        $id = substr(sha1("geo|$f|$mail"), 0, 10); if (isset($leads[$id])) continue;
+        $id = substr(sha1("geo|$f|$mail"), 0, 10); if (isset($leads[$id]) || isset($borr[$id])) continue;
         $leads[$id] = ['id' => $id, 'fecha' => date('Y-m-d H:i', strtotime($f) ?: time()), 'origen' => 'Test GEO' . ($score !== '' ? " ($score/100)" : ''),
             'nombre' => $nom, 'empresa' => $neg, 'email' => $mail, 'telefono' => $tel, 'web' => $web, 'servicio' => 'Test GEO', 'mensaje' => '',
             'estado' => 'nuevo', 'asignado' => null, 'proxima' => null, 'venta' => null, 'acciones' => []]; $n++;
@@ -133,6 +133,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unset($users[$uid]['desactivado']); cput('usuarios', $users);
                 $_SESSION['inv_link'] = ['uid' => $uid, 'url' => 'https://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']) . '/?inv=' . $tok];
                 header('Location: ./?v=equipo'); exit; }
+        } elseif ($me['admin'] && $act === 'eliminar' && $L) {
+            $borr = cget('eliminados', []); $L['eliminado'] = now(); $borr[$id] = $L; cput('eliminados', $borr);
+            unset($leads[$id]); cput('leads', $leads); header('Location: ./?v=lista&del=1'); exit;
+        } elseif ($me['admin'] && $act === 'restaurar') {
+            $borr = cget('eliminados', []);
+            if (isset($borr[$id]) && empty($borr[$id]['purgado'])) { $R = $borr[$id]; unset($R['eliminado'], $borr[$id]); $leads[$id] = $R; cput('leads', $leads); cput('eliminados', $borr); }
+            header("Location: ./?v=ficha&id=$id"); exit;
+        } elseif ($me['admin'] && $act === 'vaciar') {
+            $borr = cget('eliminados', []); foreach ($borr as $k => $x) $borr[$k] = ['eliminado' => $x['eliminado'] ?? now(), 'purgado' => true];
+            cput('eliminados', $borr); header('Location: ./?v=papelera'); exit;
         } elseif ($me['admin'] && $act === 'desactivar') {
             $uid = (string)($_POST['uid'] ?? ''); if (isset($users[$uid])) { $users[$uid]['desactivado'] = true; unset($users[$uid]['hash'], $users[$uid]['inv']); cput('usuarios', $users); }
             header('Location: ./?v=equipo'); exit;
@@ -201,12 +211,13 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
     $estp = fn($k) => '<span class="pill" style="background:' . (ESTADOS[$k][1] ?? '#666') . '">' . e(ESTADOS[$k][0] ?? $k) . '</span>';
     $prox = function ($L) use ($hoy) { if (empty($L['proxima']['fecha'])) return ''; $f = substr($L['proxima']['fecha'], 0, 10); $c = $f < $hoy ? 'late' : ($f === $hoy ? 'today' : ''); return '<span class="' . $c . '">' . e(dia($f)) . '</span> · ' . e($L['proxima']['texto']); };
     uasort($leads, fn($a, $b) => strcmp($b['fecha'], $a['fecha']));
-    $nav = ['lista' => 'Clientes', 'hoy' => 'Mis tareas', 'nuevo' => '+ Nuevo', 'panel' => 'Resultados'] + ($me['admin'] ? ['equipo' => 'Equipo'] : []); ?>
+    $nav = ['lista' => 'Clientes', 'hoy' => 'Mis tareas', 'nuevo' => '+ Nuevo', 'panel' => 'Resultados'] + ($me['admin'] ? ['equipo' => 'Equipo', 'papelera' => 'Papelera'] : []); ?>
 <header><div class="hd"><b>innov<span>AI</span> · comercial</b><nav class="nav"><?php foreach ($nav as $k => $t): ?><a class="<?= ($v === $k || ($v === 'ficha' && $k === 'lista')) ? 'on' : '' ?>" href="./?v=<?= $k ?>"><?= e($t) ?></a><?php endforeach; ?></nav>
 <div class="who"><?= e($me['nombre']) ?><?php if (!$me['admin']): ?><form method="post"><input type="hidden" name="act" value="salir"><button>Salir</button></form><?php endif; ?></div></div></header>
 <main>
 <?php if ($err): ?><div class="msg err"><?= e($err) ?></div><?php endif; ?>
 <?php if (!empty($_GET['ok'])): ?><div class="msg ok">Guardado.</div><?php endif; ?>
+<?php if (!empty($_GET['del'])): ?><div class="msg ok">Cliente eliminado. Puedes recuperarlo desde la Papelera.</div><?php endif; ?>
 
 <?php if ($v === 'lista' || $v === 'hoy'):
     $f = $_GET['f'] ?? ($me['admin'] ? 'todos' : 'mios');
@@ -242,6 +253,7 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
     <?php if ($L['email']): ?><a class="btn s" href="mailto:<?= e($L['email']) ?>">Correo</a><?php endif; ?>
     <?php if ($me['admin']): ?><form method="post" style="display:flex;gap:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="asignar"><input type="hidden" name="id" value="<?= e($L['id']) ?>">
       <select name="a" style="width:auto"><option value="">Sin asignar</option><?php foreach ($users as $k => $u) if (empty($u['desactivado'])): ?><option value="<?= e($k) ?>" <?= $L['asignado'] === $k ? 'selected' : '' ?>><?= e($u['nombre']) ?></option><?php endif; ?></select><button class="btn s">Asignar</button></form><?php endif; ?>
+    <?php if ($me['admin']): ?><form method="post" onsubmit="return confirm('¿Eliminar a <?= e(addslashes($L['nombre'])) ?>? Irá a la Papelera y podrás recuperarlo.')"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="eliminar"><input type="hidden" name="id" value="<?= e($L['id']) ?>"><button class="btn s" style="color:#B91C1C">Eliminar cliente</button></form><?php endif; ?>
   </div>
   <div class="grid g2">
     <div>
@@ -324,6 +336,15 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
   <div class="card"><h3>Invitar comercial</h3><form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="invitar">
     <label>Nombre</label><input name="nombre" placeholder="Álex" required><label>Usuario (sin espacios)</label><input name="usuario" placeholder="alex" required>
     <div class="btns"><button class="btn">Crear invitación</button></div><p class="hint">Si alguien pierde la contraseña, crea otra invitación con el mismo usuario.</p></form></div></div>
+
+<?php elseif ($v === 'papelera' && $me['admin']):
+    $borr = array_filter(cget('eliminados', []), fn($x) => empty($x['purgado'])); uasort($borr, fn($a, $b) => strcmp($b['eliminado'] ?? '', $a['eliminado'] ?? '')); ?>
+  <h1>Papelera</h1><p class="sub">Clientes eliminados. Puedes recuperarlos o vaciar la papelera para borrarlos del todo.</p>
+  <div class="tw"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Eliminado</th><th></th></tr></thead><tbody>
+  <?php foreach ($borr as $k => $x): ?><tr><td><b><?= e($x['nombre'] ?? '') ?></b><br><span class="tag"><?= e(($x['empresa'] ?? '') ?: ($x['web'] ?? '—')) ?></span></td><td><?= e($x['telefono'] ?? '') ?></td><td class="hint"><?= e(fecha($x['eliminado'] ?? '')) ?></td>
+    <td><form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="restaurar"><input type="hidden" name="id" value="<?= e($k) ?>"><button class="btn s">Recuperar</button></form></td></tr>
+  <?php endforeach; if (!$borr): ?><tr><td colspan="4" class="hint" style="padding:22px">La papelera está vacía.</td></tr><?php endif; ?></tbody></table></div>
+  <?php if ($borr): ?><form method="post" onsubmit="return confirm('Se borrarán definitivamente <?= count($borr) ?> clientes y no se podrán recuperar. ¿Seguro?')" style="margin-top:14px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="vaciar"><button class="btn s" style="color:#B91C1C">Vaciar papelera (borrar del todo)</button></form><?php endif; ?>
 
 <?php else: ?><p>No encontrado. <a href="./">Volver</a></p><?php endif; ?>
 </main>
