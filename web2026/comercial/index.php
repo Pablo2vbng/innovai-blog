@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_check();
         $leads = cget('leads', []);
         $id = (string)($_POST['id'] ?? ''); $L = $leads[$id] ?? null;
-        $puede = fn($L) => $L && ($me['admin'] || $L['asignado'] === $me['id'] || $L['asignado'] === null);
+        $puede = fn($L) => $L && ($me['admin'] || $L['asignado'] === $me['id']);
         $clean = fn($k, $n = 500) => mb_substr(trim(strip_tags((string)($_POST[$k] ?? ''))), 0, $n);
         if ($act === 'accion' && $puede($L)) {
             $tipo = in_array($_POST['tipo'] ?? '', TIPOS, true) ? $_POST['tipo'] : 'Nota interna';
@@ -102,7 +102,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($resumen === '' && $res === '') $err = 'Escribe al menos el resultado o un resumen.';
             else {
                 $L['acciones'][] = ['fecha' => now(), 'usuario' => $me['id'], 'tipo' => $tipo, 'resultado' => $res, 'resumen' => $resumen];
-                if ($L['asignado'] === null && !$me['admin']) $L['asignado'] = $me['id'];
                 $est = $_POST['estado'] ?? ''; if (isset(ESTADOS[$est])) $L['estado'] = $est;
                 $pf = $clean('prox_fecha', 20); $pt = $clean('prox_texto', 200);
                 $L['proxima'] = $pf ? ['fecha' => $pf, 'texto' => $pt ?: 'Volver a contactar'] : null;
@@ -112,8 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($act === 'asignar' && $L) {
             $a = (string)($_POST['a'] ?? '');
-            if ($me['admin']) $L['asignado'] = ($a === '' ? null : $a);
-            elseif ($L['asignado'] === null) $L['asignado'] = $me['id'];
+            if (!$me['admin']) { http_response_code(403); exit('Solo Pablo asigna clientes.'); }
+            $L['asignado'] = ($a === '' ? null : $a); $L['asignado_fecha'] = now();
             $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id"); exit;
         } elseif ($act === 'datos' && $puede($L)) {
             foreach (['nombre' => 80, 'empresa' => 120, 'telefono' => 25, 'email' => 120, 'web' => 200] as $k => $n) $L[$k] = $clean($k, $n);
@@ -198,7 +197,7 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
 <?php else:
     $csrf = csrf();
     $hoy = date('Y-m-d');
-    $mios = fn($L) => $me['admin'] || $L['asignado'] === $me['id'] || $L['asignado'] === null;
+    $mios = fn($L) => $me['admin'] || $L['asignado'] === $me['id'];
     $estp = fn($k) => '<span class="pill" style="background:' . (ESTADOS[$k][1] ?? '#666') . '">' . e(ESTADOS[$k][0] ?? $k) . '</span>';
     $prox = function ($L) use ($hoy) { if (empty($L['proxima']['fecha'])) return ''; $f = substr($L['proxima']['fecha'], 0, 10); $c = $f < $hoy ? 'late' : ($f === $hoy ? 'today' : ''); return '<span class="' . $c . '">' . e(dia($f)) . '</span> · ' . e($L['proxima']['texto']); };
     uasort($leads, fn($a, $b) => strcmp($b['fecha'], $a['fecha']));
@@ -213,17 +212,18 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
     $f = $_GET['f'] ?? ($me['admin'] ? 'todos' : 'mios');
     $rows = array_filter($leads, function ($L) use ($f, $me, $v, $hoy) {
         if ($v === 'hoy') return ($L['asignado'] === $me['id'] || ($me['admin'] && $L['asignado'])) && !empty($L['proxima']['fecha']) && substr($L['proxima']['fecha'], 0, 10) <= $hoy && !in_array($L['estado'], ['ganado', 'perdido'], true);
+        if (!$me['admin'] && $L['asignado'] !== $me['id']) return false;
         if ($f === 'mios') return $L['asignado'] === $me['id'];
         if ($f === 'libres') return $L['asignado'] === null;
-        if (isset(ESTADOS[$f])) return $L['estado'] === $f && ($me['admin'] || $L['asignado'] === $me['id'] || $L['asignado'] === null);
-        return $me['admin'] || $L['asignado'] === $me['id'] || $L['asignado'] === null;
+        if (isset(ESTADOS[$f])) return $L['estado'] === $f;
+        return true;
     });
     $libres = count(array_filter($leads, fn($L) => $L['asignado'] === null && $L['estado'] === 'nuevo')); ?>
   <h1><?= $v === 'hoy' ? 'Mis tareas de hoy' : 'Clientes' ?></h1>
-  <p class="sub"><?= $v === 'hoy' ? 'Llamadas y seguimientos con fecha de hoy o atrasados.' : 'Todas las solicitudes de la web entran aquí solas. Coge las libres y registra cada llamada.' ?></p>
-  <?php if ($v === 'lista' && $libres): ?><div class="tip">Hay <b><?= $libres ?></b> solicitud<?= $libres > 1 ? 'es' : '' ?> nueva<?= $libres > 1 ? 's' : '' ?> sin asignar. <a href="./?v=lista&f=libres"><b>Ver y llamar →</b></a></div><?php endif; ?>
+  <p class="sub"><?= $v === 'hoy' ? 'Llamadas y seguimientos con fecha de hoy o atrasados.' : ($me['admin'] ? 'Todas las solicitudes de la web entran aquí solas. Asígnalas a cada comercial desde su ficha.' : 'Estos son los clientes que te ha asignado Pablo. Registra cada llamada al terminarla.') ?></p>
+  <?php if ($v === 'lista' && $libres && $me['admin']): ?><div class="tip">Hay <b><?= $libres ?></b> solicitud<?= $libres > 1 ? 'es' : '' ?> nueva<?= $libres > 1 ? 's' : '' ?> sin asignar. <a href="./?v=lista&f=libres"><b>Asignar →</b></a></div><?php endif; ?>
   <?php if ($v === 'lista'): ?><div class="filters">
-    <?php foreach (['mios' => 'Mis clientes', 'libres' => 'Sin asignar', 'todos' => 'Todos'] + array_map(fn($x) => $x[0], ESTADOS) as $k => $t): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="./?v=lista&f=<?= $k ?>"><?= e($t) ?></a><?php endforeach; ?></div><?php endif; ?>
+    <?php foreach (($me['admin'] ? ['todos' => 'Todos', 'libres' => 'Sin asignar'] : ['mios' => 'Mis clientes']) + array_map(fn($x) => $x[0], ESTADOS) as $k => $t): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="./?v=lista&f=<?= $k ?>"><?= e($t) ?></a><?php endforeach; ?></div><?php endif; ?>
   <div class="tw"><table><thead><tr><th>Cliente</th><th>Teléfono</th><th>Estado</th><th>Comercial</th><th>Próxima acción</th><th>Entró</th></tr></thead><tbody>
   <?php foreach ($rows as $L): ?><tr>
     <td><a href="./?v=ficha&id=<?= e($L['id']) ?>"><b><?= e($L['nombre']) ?></b></a><br><span class="tag"><?= e($L['empresa'] ?: $L['web'] ?: '—') ?></span></td>
@@ -232,7 +232,7 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
   <?php endforeach; if (!$rows): ?><tr><td colspan="6" class="hint" style="padding:22px">No hay nada aquí ahora mismo.</td></tr><?php endif; ?>
   </tbody></table></div>
 
-<?php elseif ($v === 'ficha' && isset($leads[$_GET['id'] ?? ''])):
+<?php elseif ($v === 'ficha' && isset($leads[$_GET['id'] ?? '']) && ($me['admin'] || $leads[$_GET['id']]['asignado'] === $me['id'])):
     $L = $leads[$_GET['id']]; $edit = $mios($L); $wa = tel_link($L['telefono']); ?>
   <p class="hint"><a href="./?v=lista">← Volver</a></p>
   <h1><?= e($L['nombre']) ?> <span style="font-weight:500;color:var(--soft)">· <?= e($L['empresa'] ?: '—') ?></span></h1>
@@ -240,7 +240,6 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
   <div class="btns" style="margin:-6px 0 18px">
     <?php if ($L['telefono']): ?><a class="btn o" href="tel:<?= e($wa) ?>">📞 Llamar</a><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/<?= e(ltrim($wa, '+')) ?>">WhatsApp</a><?php endif; ?>
     <?php if ($L['email']): ?><a class="btn s" href="mailto:<?= e($L['email']) ?>">Correo</a><?php endif; ?>
-    <?php if ($L['asignado'] === null && !$me['admin']): ?><form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="asignar"><input type="hidden" name="id" value="<?= e($L['id']) ?>"><button class="btn">Me lo quedo</button></form><?php endif; ?>
     <?php if ($me['admin']): ?><form method="post" style="display:flex;gap:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="asignar"><input type="hidden" name="id" value="<?= e($L['id']) ?>">
       <select name="a" style="width:auto"><option value="">Sin asignar</option><?php foreach ($users as $k => $u) if (empty($u['desactivado'])): ?><option value="<?= e($k) ?>" <?= $L['asignado'] === $k ? 'selected' : '' ?>><?= e($u['nombre']) ?></option><?php endif; ?></select><button class="btn s">Asignar</button></form><?php endif; ?>
   </div>
