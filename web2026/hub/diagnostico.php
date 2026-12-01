@@ -209,11 +209,11 @@ function diag_wayback(string $host): array {
     $r2 = diag_get('https://web.archive.org/cdx/search/cdx?url=' . urlencode($h) . '&output=json&limit=-1&fl=timestamp', 12, true, 'innovAI-diagnostico');
     $d2 = json_decode($r2['body'], true); $ts2 = $d2[1][0] ?? (is_array($d2) ? ($d2[count($d2) - 1][0] ?? '') : '');
     $f = fn($t) => $t ? substr($t, 0, 4) . '-' . substr($t, 4, 2) . '-' . substr($t, 6, 2) : '';
-    return ['primera_copia_archivada' => $f($ts), 'ultima_copia_archivada' => $f($ts2), 'fuente' => 'web.archive.org', 'consultado' => $r['status'] === 200];
+    return ['primera_copia_archivada' => $f($ts), 'ultima_copia_archivada' => $f($ts2), 'fuente' => 'web.archive.org', 'ojo' => 'Es la primera vez que se archivó ESTE DOMINIO; pudo tener antes otro dueño. No lo uses como antigüedad del negocio.', 'consultado' => $r['status'] === 200];
 }
 
 function diag_pagespeed(string $url): array {
-    $key = (string)(store_get('config')['pagespeed_api_key'] ?? '');
+    $key = diag_key();
     $api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?strategy=mobile&locale=es&url=' . urlencode($url)
          . '&category=performance&category=seo&category=accessibility&category=best-practices' . ($key ? '&key=' . urlencode($key) : '');
     $r = diag_get($api, 70, true, 'innovAI-diagnostico');
@@ -229,6 +229,56 @@ function diag_pagespeed(string $url): array {
         'fallos_seo' => array_values(array_map(fn($k) => $a[$k]['title'] ?? $k, array_filter(array_keys($a), fn($k) => isset($c['seo']['auditRefs']) && in_array($k, array_column($c['seo']['auditRefs'], 'id'), true) && ($a[$k]['score'] ?? 1) !== null && ($a[$k]['score'] ?? 1) < 1 && ($a[$k]['scoreDisplayMode'] ?? '') === 'binary')))];
 }
 
+function diag_key(): string { $c = store_get('config'); return (string)($c['google_api_key'] ?? ($c['pagespeed_api_key'] ?? '')); }
+
+/** Google Places API (New): datos oficiales de fichas de Google Maps. */
+function diag_places(string $q, int $n): array {
+    $key = diag_key();
+    if ($key === '') throw new RuntimeException('Falta la clave de API de Google (Ajustes del hub → «Google · clave de API»). Sin ella no se pueden leer fichas de Google Maps de forma fiable: márcalo como «No comprobado».');
+    $mask = 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryTypeDisplayName,places.businessStatus,places.googleMapsUri,places.regularOpeningHours.weekdayDescriptions,places.photos.name,places.reviews.rating,places.reviews.publishTime,places.reviews.text.text';
+    $ch = curl_init('https://places.googleapis.com/v1/places:searchText');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Goog-Api-Key: ' . $key, 'X-Goog-FieldMask: ' . $mask],
+        CURLOPT_POSTFIELDS => json_encode(['textQuery' => $q, 'languageCode' => 'es', 'regionCode' => 'ES', 'pageSize' => $n])]);
+    $j = json_decode((string)curl_exec($ch), true); curl_close($ch);
+    if (isset($j['error'])) throw new RuntimeException('Google Places: ' . ($j['error']['message'] ?? 'error'));
+    return array_map(function ($p) {
+        $rev = $p['reviews'] ?? []; $fechas = array_filter(array_map(fn($r) => substr((string)($r['publishTime'] ?? ''), 0, 10), $rev));
+        return ['nombre' => $p['displayName']['text'] ?? '', 'categoria' => $p['primaryTypeDisplayName']['text'] ?? '', 'direccion' => $p['formattedAddress'] ?? '',
+            'telefono' => $p['nationalPhoneNumber'] ?? '', 'web' => $p['websiteUri'] ?? '', 'valoracion' => $p['rating'] ?? null, 'n_resenas' => $p['userRatingCount'] ?? 0,
+            'estado' => $p['businessStatus'] ?? '', 'horario' => $p['regularOpeningHours']['weekdayDescriptions'] ?? [], 'n_fotos_devueltas' => count($p['photos'] ?? []),
+            'resena_mas_reciente_de_las_destacadas' => $fechas ? max($fechas) : '', 'resenas_destacadas' => array_map(fn($r) => ['estrellas' => $r['rating'] ?? null, 'fecha' => substr((string)($r['publishTime'] ?? ''), 0, 10), 'texto' => mb_substr((string)($r['text']['text'] ?? ''), 0, 220)], array_slice($rev, 0, 5)),
+            'enlace_maps' => $p['googleMapsUri'] ?? ''];
+    }, $j['places'] ?? []);
+}
+
+function diag_dom(string $u): string { $h = strtolower((string)parse_url(preg_match('~^https?://~i', $u) ? $u : "https://$u", PHP_URL_HOST)); return preg_replace('/^www\./', '', $h); }
+function diag_tel(string $t): string { return substr(preg_replace('/\D/', '', $t), -9); }
+
+function diag_google(array $a): array {
+    $q = trim((string)need($a, 'negocio'));
+    $web = trim((string)($a['web'] ?? '')); $tel = diag_tel((string)($a['telefono'] ?? ''));
+    $R = ['fuente' => 'Google Places API (datos oficiales de Google Maps)', 'fecha' => date('Y-m-d H:i'), 'busqueda' => $q];
+    $c = diag_places($q, 5);
+    $best = null; $why = '';
+    foreach ($c as $p) {
+        if ($web !== '' && $p['web'] !== '' && diag_dom($p['web']) === diag_dom($web)) { $best = $p; $why = 'coincide la web'; break; }
+        if (strlen($tel) === 9 && diag_tel($p['telefono']) === $tel) { $best = $p; $why = 'coincide el teléfono'; break; }
+    }
+    if (!$best && $c) { $best = $c[0]; $why = 'PRIMER RESULTADO, sin coincidencia de web ni teléfono: compruébalo antes de usarlo'; }
+    $R['ficha'] = $best; $R['seguridad_de_que_es_su_ficha'] = $best ? $why : 'No se ha encontrado ficha en Google Maps';
+    $R['otros_resultados'] = array_map(fn($p) => $p['nombre'] . ' · ' . $p['direccion'], array_values(array_filter($c, fn($p) => $p !== $best)));
+    if (trim((string)($a['competencia'] ?? '')) !== '') {
+        $comp = diag_places(trim((string)$a['competencia']), 8);
+        $R['competencia'] = ['busqueda' => $a['competencia'], 'nota' => 'Orden en que Google Maps los devuelve para esa búsqueda',
+            'resultados' => array_map(fn($p, $i) => ['posicion' => $i + 1, 'nombre' => $p['nombre'], 'valoracion' => $p['valoracion'], 'n_resenas' => $p['n_resenas'], 'web' => $p['web'], 'direccion' => $p['direccion'],
+                'es_el_cliente' => $best && $p['nombre'] === $best['nombre'] && $p['direccion'] === $best['direccion']], $comp, array_keys($comp))];
+    }
+    $dir = hub_data_dir() . '/diagnosticos'; if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    @file_put_contents($dir . '/google-' . preg_replace('/[^a-z0-9]+/i', '_', mb_substr($q, 0, 40)) . '-' . date('Ymd-His') . '.json', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    return $R;
+}
+
 function diag_problemas(array $D): array {
     $p = [];
     $add = function (string $g, string $que, string $prueba) use (&$p) { $p[] = ['gravedad' => $g, 'problema' => $que, 'prueba' => $prueba]; };
@@ -240,7 +290,7 @@ function diag_problemas(array $D): array {
     if (($h['viewport_movil'] ?? '') === '') $add('alta', 'No está adaptada al móvil (sin etiqueta viewport)', 'Falta <meta name="viewport">');
     if (!empty($h['noindex'])) $add('alta', 'La portada está marcada para que Google NO la muestre (noindex)', 'meta robots: ' . $h['meta_robots']);
     if (($h['titulo'] ?? '') === '') $add('alta', 'La portada no tiene título', '<title> vacío');
-    elseif (($h['titulo_longitud'] ?? 0) < 20 || ($h['titulo_longitud'] ?? 0) > 70) $add('media', 'Título de la portada poco útil para Google', '«' . $h['titulo'] . '» (' . $h['titulo_longitud'] . ' caracteres)');
+    elseif (($h['titulo_longitud'] ?? 0) < 20 || ($h['titulo_longitud'] ?? 0) > 70) $add('media', '' . (($h['titulo_longitud'] ?? 0) > 70 ? 'Título de la portada demasiado largo (Google lo corta)' : 'Título de la portada demasiado corto'), '«' . $h['titulo'] . '» (' . $h['titulo_longitud'] . ' caracteres)');
     if (($h['meta_descripcion'] ?? '') === '') $add('media', 'Sin descripción para Google', 'Falta meta description');
     if (empty($h['h1'])) $add('media', 'Sin titular principal (H1)', 'No hay etiqueta H1');
     elseif (count($h['h1']) > 1) $add('baja', 'Varios titulares principales (H1)', count($h['h1']) . ' etiquetas H1');
@@ -303,3 +353,10 @@ tool('diagnostico_web', 'Diagnóstico técnico OBJETIVO de la web de un posible 
     'web' => ['string', 'Dominio o URL de la web (p. ej. protege-t.es)', true],
     'pagespeed' => ['boolean', 'Incluir PageSpeed Insights móvil (tarda 20-60 s). Por defecto sí'],
 ], fn($a) => diag_web((string)need($a, 'web'), ($a['pagespeed'] ?? true) !== false));
+
+tool('diagnostico_google', 'Ficha de Google Maps (Google Business) de un posible cliente y su competencia, leída de la API oficial de Google Places (solo lectura): valoración, n.º de reseñas, categoría, dirección, teléfono, web, horario, estado, reseñas destacadas con fecha; y, si se pide, los negocios que salen en Google Maps para una búsqueda (p. ej. «taller mecánico Ontinyent») en su orden, marcando si está el cliente. Indica si la ficha encontrada es seguro la suya (coincide web o teléfono).', [
+    'negocio' => ['string', 'Nombre del negocio + localidad, p. ej. «PROTEGE-T Benigànim»', true],
+    'web' => ['string', 'Su web, para confirmar que la ficha es la suya (opcional)'],
+    'telefono' => ['string', 'Su teléfono, para confirmar que la ficha es la suya (opcional)'],
+    'competencia' => ['string', 'Búsqueda típica de un cliente suyo: servicio + localidad (opcional)'],
+], fn($a) => diag_google($a));
