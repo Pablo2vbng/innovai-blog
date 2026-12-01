@@ -374,3 +374,25 @@ tool('diagnostico_google', 'Ficha de Google Maps (Google Business) de un posible
     'telefono' => ['string', 'Su teléfono, para confirmar que la ficha es la suya (opcional)'],
     'competencia' => ['string', 'Búsqueda típica de un cliente suyo: servicio + localidad (opcional)'],
 ], fn($a) => diag_google($a));
+
+tool('diagnostico_instagram', 'Datos públicos OFICIALES de la cuenta de Instagram de un posible cliente (API de Instagram «business discovery», solo lectura): seguidores, n.º de publicaciones, biografía, web y fecha e interacción de sus últimas publicaciones. Solo funciona con cuentas profesionales (empresa o creador); si es personal o no existe, lo dice.', [
+    'usuario' => ['string', 'Usuario de Instagram, sin @ (p. ej. protegetsenalizacion) o URL del perfil', true],
+], function ($a) {
+    $u = trim((string)need($a, 'usuario'));
+    if (preg_match('~instagram\.com/([^/?#]+)~i', $u, $m)) $u = $m[1];
+    $u = ltrim($u, '@');
+    if (!preg_match('/^[A-Za-z0-9._]{1,30}$/', $u)) throw new InvalidArgumentException("Usuario no válido: $u");
+    try {
+        $r = meta_g('GET', ig_id(), ['fields' => "business_discovery.username($u){username,name,followers_count,follows_count,media_count,biography,website,media.limit(6){timestamp,media_type,like_count,comments_count,permalink}}"]);
+    } catch (Throwable $e) {
+        return ['usuario' => $u, 'encontrada' => false, 'motivo' => 'Instagram no la devuelve: no existe, es una cuenta personal o está restringida. NO digas al cliente que no tiene Instagram sin mirarlo tú.', 'detalle' => mb_substr($e->getMessage(), 0, 200)];
+    }
+    $b = $r['business_discovery'] ?? [];
+    $med = $b['media']['data'] ?? [];
+    return ['fuente' => 'API oficial de Instagram (business discovery)', 'fecha' => date('Y-m-d H:i'), 'usuario' => $b['username'] ?? $u, 'encontrada' => true,
+        'nombre' => $b['name'] ?? '', 'seguidores' => $b['followers_count'] ?? null, 'siguiendo' => $b['follows_count'] ?? null, 'publicaciones' => $b['media_count'] ?? null,
+        'biografia' => $b['biography'] ?? '', 'web' => $b['website'] ?? '',
+        'ultima_publicacion' => $med ? substr((string)$med[0]['timestamp'], 0, 10) : null,
+        'dias_desde_ultima' => $med ? (int)floor((time() - strtotime((string)$med[0]['timestamp'])) / 86400) : null,
+        'ultimas' => array_map(fn($m) => ['fecha' => substr((string)$m['timestamp'], 0, 10), 'tipo' => $m['media_type'] ?? '', 'me_gusta' => $m['like_count'] ?? null, 'comentarios' => $m['comments_count'] ?? null, 'enlace' => $m['permalink'] ?? ''], $med)];
+});
