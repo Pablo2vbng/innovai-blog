@@ -1,0 +1,206 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
+@font-face{font-family:Fig;src:url(Figtree-400.woff2);font-weight:100 900}
+@page{size:A4;margin:0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Fig;color:#16202E;font-size:10pt;line-height:1.5}
+.page{width:210mm;height:297mm;position:relative;padding:16mm 18mm 22mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;background:#FAFAF7}
+.page:last-child{page-break-after:auto}
+.hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:4mm;border-bottom:1px solid rgba(22,32,46,.10);margin-bottom:9mm}
+.hd img{height:8.5mm}.hd span{font-size:8pt;color:#6B7280;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.kick{font-size:8pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#C2410C;display:flex;align-items:center;gap:2.5mm}
+.kick:before{content:"";width:6mm;height:.5mm;background:#C2410C}
+h1{font-weight:800;letter-spacing:-.035em;line-height:1.03}
+h2{font-size:21pt;font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:2.5mm 0 3mm}
+h2 .g{color:#6B7280}
+h3{font-size:12pt;font-weight:800;letter-spacing:-.01em;margin:7mm 0 2.5mm}
+.sub{color:#4B5563;font-size:10.5pt;max-width:165mm}
+p{color:#374151}
+.tile{background:#fff;border:1px solid rgba(22,32,46,.10);border-radius:4mm;box-shadow:0 .3mm .8mm rgba(16,24,40,.05),0 4mm 10mm -6mm rgba(16,24,40,.22);padding:5.5mm}
+.soft{background:#FFF4EC;border:1px solid rgba(194,65,12,.22);border-radius:4mm;padding:4.5mm 5.5mm}
+.soft b{color:#9A3412}
+.dark{background:linear-gradient(160deg,#1C2838,#0F1722);color:#fff;border-radius:4mm;padding:6mm}
+.dark p{color:#C9D1DC}
+ul.dot{list-style:none}
+ul.dot li{position:relative;padding-left:5mm;margin:1.7mm 0}
+ul.dot li:before{content:"";position:absolute;left:0;top:1.5mm;width:2.6mm;height:2.6mm;border-radius:50%;background:#FFF4EC;box-shadow:inset 0 0 0 .9mm #FFF4EC,inset 0 0 0 2mm #C2410C}
+ul.chk{list-style:none}
+ul.chk li{position:relative;padding:2.2mm 0 2.2mm 8mm;border-bottom:1px solid rgba(22,32,46,.08)}
+ul.chk li:last-child{border-bottom:0}
+ul.chk li:before{content:"";position:absolute;left:0;top:2.6mm;width:4mm;height:4mm;border:1.4px solid #16202E;border-radius:1mm}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:3.2mm 0 3.2mm 12mm;border-bottom:1px solid rgba(22,32,46,.08)}
+ol.steps>li:last-child{border-bottom:0}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:3mm;width:7mm;height:7mm;border-radius:2mm;background:#16202E;color:#fff;font-weight:800;font-size:9pt;display:grid;place-items:center}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:8.8pt;background:#F3F2EE;border-radius:1.5mm;padding:.3mm 1.5mm}
+.dns{margin-top:2.5mm;display:grid;grid-template-columns:22mm 1fr;gap:1.2mm 3mm;font-size:9pt;background:#F3F2EE;border-radius:2.5mm;padding:3mm 4mm}
+.dns b{color:#6B7280;font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:9pt}
+table.t th{text-align:left;background:#F3F2EE;padding:2.6mm 3.5mm;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#4B5563}
+table.t td{padding:3mm 3.5mm;border-bottom:1px solid rgba(22,32,46,.08);vertical-align:top;color:#4B5563}
+table.t td:first-child{color:#16202E;font-weight:700;width:58mm}
+table.t tr:last-child td{border-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.num{width:8mm;height:8mm;border-radius:2.3mm;background:#FFF4EC;color:#C2410C;font-weight:800;display:grid;place-items:center;margin-bottom:3mm}
+.tile h4{font-size:11.5pt;font-weight:800;margin-bottom:1.5mm}
+.tile p{font-size:9.3pt;color:#4B5563}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.flow div{position:relative;padding:4.5mm;background:#fff;border:1px solid rgba(22,32,46,.10);border-radius:3.5mm;font-size:9pt;color:#4B5563}
+.flow div b{display:block;color:#16202E;font-size:10pt;margin-bottom:1mm}
+.flow div:last-child{background:#16202E;border-color:#16202E;color:#C9D1DC}.flow div:last-child b{color:#fff}
+.phase{display:grid;grid-template-columns:38mm 1fr;gap:6mm;padding:4.5mm 0;border-bottom:1px solid rgba(22,32,46,.10)}
+.phase:last-child{border-bottom:0}
+.phase .ph b{display:block;font-size:11pt;font-weight:800}
+.phase .ph span{font-size:8pt;color:#C2410C;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.phase .ph small{display:block;font-size:8.5pt;color:#6B7280;margin-top:1mm}
+.phase ul.dot li{font-size:9.3pt;margin:1.2mm 0}
+.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.6pt;color:#6B7280;border-top:1px solid rgba(22,32,46,.10);padding-top:2.5mm}
+.part{display:inline-flex;align-items:center;gap:2mm;font-size:7.5pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:1mm 3mm;border-radius:10mm;background:#16202E;color:#fff;margin-bottom:3mm;align-self:flex-start}
+.part.o{background:#C2410C}
+/* portada */
+.cover{background:linear-gradient(165deg,#1C2838 0%,#0F1722 70%)!important;color:#fff}
+.cover .kick{color:#F08A5D}.cover .kick:before{background:#F08A5D}
+.idx{position:absolute;left:18mm;right:18mm;bottom:44mm;display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:1px solid rgba(255,255,255,.14);padding-top:6mm}
+.idx b{display:block;font-size:11pt;color:#fff;margin:1mm 0}
+.idx span{font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;color:#F08A5D;font-weight:700}
+.idx p{font-size:9pt;color:#9AA6B6}
+.cvf{position:absolute;left:18mm;right:18mm;bottom:14mm;display:flex;justify-content:space-between;font-size:9pt;color:#9AA6B6;border-top:1px solid rgba(255,255,255,.14);padding-top:4mm;line-height:1.5}
+.cvf b{color:#fff}
+.chat{margin-top:16mm;max-width:120mm;margin-left:auto;display:flex;flex-direction:column;gap:3mm}
+.chat div{padding:3.5mm 4.5mm;border-radius:4mm;font-size:10pt;line-height:1.4}
+.chat .q{align-self:flex-end;background:#2A3648;color:#E5E9EF;border-bottom-right-radius:1mm}
+.chat .a{align-self:flex-start;background:#fff;color:#16202E;border-bottom-left-radius:1mm}
+.chat small{display:block;font-size:7.5pt;color:#6B7280;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1mm}
+
+.f{color:#C2410C;background:#FFF4EC;border-radius:1mm;padding:0 1mm}
+.sem{display:inline-block;width:3.2mm;height:3.2mm;border-radius:50%;margin-right:2mm;vertical-align:-.3mm}
+.ok{background:#15803D}.med{background:#D97706}.ko{background:#B91C1C}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:5mm}
+.score div{background:#fff;border:1px solid rgba(22,32,46,.10);border-radius:3.5mm;padding:4mm;font-size:8.6pt;color:#4B5563}
+.score b{display:block;font-size:10.5pt;color:#16202E;margin:1mm 0}
+.hdr{background:linear-gradient(160deg,#1C2838,#0F1722);color:#fff;margin:-16mm -18mm 8mm;padding:14mm 18mm 10mm}
+.hdr .kick{color:#F08A5D}.hdr .kick:before{background:#F08A5D}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:6mm;font-size:8.8pt;color:#9AA6B6}
+.meta b{display:block;color:#fff;font-size:10pt}
+
+.conf{display:inline-block;background:#B91C1C;color:#fff;font-size:7.5pt;font-weight:800;letter-spacing:.12em;padding:1mm 3mm;border-radius:10mm}
+.call{border-left:1.2mm solid #C2410C;padding-left:5mm;margin-top:3mm}
+.say{background:#F3F2EE;border-radius:2.5mm;padding:3mm 4mm;margin:2mm 0;font-size:9.4pt;color:#16202E}
+.say b{color:#C2410C}
+.pt{width:100%;border-collapse:collapse;font-size:8.6pt}
+.pt th{text-align:left;background:#16202E;color:#fff;padding:2mm 3mm;font-size:7.8pt;letter-spacing:.08em;text-transform:uppercase}
+.pt td{padding:1.8mm 3mm;border-bottom:1px solid rgba(22,32,46,.08);vertical-align:top}
+.pt td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.pt tr.sec td{background:#FFF4EC;color:#9A3412;font-weight:800;text-align:left}
+.small{font-size:8.4pt;color:#4B5563}
+.tot td{font-weight:800;font-size:10.5pt;border-top:2px solid #16202E}
+.page>*{flex-shrink:0}
+</style></head><body>
+<!-- GUION COMERCIAL (uso interno) -->
+<section class="page">
+ <div class="hdr">
+  <div style="display:flex;justify-content:space-between;align-items:center"><img src="logo-innovai-blanco.svg" style="height:9mm"><span class="conf">Uso interno · no enviar</span></div>
+  <div class="kick" style="margin-top:9mm">Guion comercial · 2 llamadas</div>
+  <h1 style="font-size:24pt;margin-top:3mm;color:#fff">PROTEGE-T</h1>
+  <div class="meta"><div>Contacto<b>Miguel Ángel</b></div><div>Teléfono<b>722 24 99 11</b></div><div>Email<b>info@protege-t.es</b></div></div>
+  <div class="meta" style="margin-top:3mm"><div>Web<b>protege-t.es</b></div><div>Pidió<b>Posicionamiento SEO en Google</b></div><div>Solicitud<b>28/11/2026</b></div></div>
+ </div>
+ <div class="grid2">
+  <div class="tile"><h4>Lo que nos dijo</h4><p>(Simulación) Vendemos señalización vial y de obra online y queremos que nos encuentren más empresas de construcción.</p></div>
+  <div class="tile"><h4>Lo que hemos visto (auditoría)</h4><ul class='dot'><li>Sale 3.º por su marca, pero en el puesto 36 para «baden señal».</li><li>Su guía de la 8.3-IC ya aparece en la posición 9–10.</li><li>No muestra reseñas ni dirección; Obramat destaca envío a obra en 24 h.</li></ul></div>
+ </div>
+ <h3>La oferta que le vamos a proponer</h3>
+ <div class="tile" style="border-top:1mm solid #C2410C"><h4 style='font-size:13pt'>Plan GEO + SEO para la tienda</h4><p>Categorías y fichas de producto optimizadas, guías de normativa, datos estructurados de producto y sistema de reseñas de clientes profesionales, con informe mensual.</p><table class='pt' style='margin-top:3mm'><tr><td>Plan GEO + SEO mensual</td><td>desde 49 €/mes</td></tr><tr><td>Extra: soporte NFC de reseñas con alta de la ficha</td><td>99 €</td></tr></table><p class='small' style='margin-top:2mm'>Garantía de 30 días y presupuesto cerrado por escrito antes de empezar.</p></div>
+ <div class="grid2" style="margin-top:4mm">
+  <div class="soft"><b>Si dice que es caro</b><p class="small" style="margin-top:1mm">Empezar por la Presencia en Google (desde 99 €, pago único): ficha optimizada, dirección y sistema de reseñas. O el plan GEO + SEO solo con las categorías principales, desde 49 €/mes.</p></div>
+  <div class="tile"><h4>Para subir la venta</h4><p class="small">Productos NFC para pedir reseñas a cada cliente (soporte desde 24,95 €) y agente de IA por WhatsApp para dudas de producto, stock y envíos: desde 350 € + 69 €/mes, con prueba gratis de 7 días.</p></div>
+ </div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>1</span></div>
+</section>
+<section class="page">
+ <div class="hd"><img src="logo-innovai.svg"><span>Uso interno</span></div>
+ <div class="kick">Quién es</div>
+ <h2 style="font-size:16pt">Conoce al cliente <span class="g">antes de llamar.</span></h2>
+ <div class="tile" style="margin-top:2mm"><table class='t'><tr><td>Negocio</td><td>Tienda online de señalización vial y de obra: balizamiento y conos, vallas, señalización de obra, parking y protección, cartelería y señales a medida.</td></tr><tr><td>Zona</td><td>Benigànim (Valencia); vende online.</td></tr><tr><td>Cliente ideal</td><td>Constructoras, instaladores y administradores de fincas (tiene alta de cuenta profesional con descuento).</td></tr><tr><td>Contacto visible</td><td>722 24 99 11 · info@protege-t.es. Sin dirección en la web.</td></tr><tr><td>Lo que más le puede importar</td><td>Que le encuentren empresas que compran a menudo y conseguir más altas de profesionales.</td></tr></table></div>
+ <h3 style="margin-top:5mm">Su presencia en internet, canal por canal</h3>
+ <div class="tile" style="padding:0;overflow:hidden"><table class='t'><thead><tr><th>Canal</th><th>Estado</th></tr></thead><tbody><tr><td>Web / tienda</td><td>Activa, con categorías claras, blog con 3 guías y alta de profesionales.</td></tr><tr><td>Google (búsquedas)</td><td>3.º por su marca; producto entre las posiciones 9 y 67 (Search Console).</td></tr><tr><td>Ficha de Google Business</td><td>No comprobado en esta revisión.</td></tr><tr><td>Reseñas</td><td>No se muestran en la web.</td></tr><tr><td>Instagram / Facebook / LinkedIn</td><td>No comprobado en esta revisión.</td></tr></tbody></table></div>
+ <h3 style="margin-top:5mm">Su web, al detalle</h3>
+ <div class="grid2">
+  <div class="tile"><ul class='dot'><li>HTTPS y adaptada a móvil: sí.</li><li>Zoom bloqueado en móvil: mejorable.</li><li>Título y descripción: claros.</li><li>Teléfono y email visibles; dirección no.</li><li>Reseñas o testimonios: no.</li><li>Blog: sí, 3 guías.</li></ul></div>
+  <div class="dark" style="font-size:9.4pt"><b style='font-size:11pt;color:#fff'>Veredicto: web buena, no hace falta rehacerla</b><p style='margin-top:2mm'>Tiene tienda, categorías y contenido. No le ofrezcas una web nueva: el negocio está en posicionarla (GEO + SEO) y en darle confianza (reseñas).</p></div>
+ </div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>2</span></div>
+</section>
+<section class="page">
+ <div class="hd"><img src="logo-innovai.svg"><span>Uso interno</span></div>
+ <div class="kick">Su SEO y GEO hoy</div>
+ <h2 style="font-size:16pt">Datos para hablar <span class="g">con seguridad.</span></h2>
+ <h3 style="margin-top:3mm">Cómo le encuentra Google</h3>
+ <div class="tile" style="padding:0;overflow:hidden"><table class='t'><thead><tr><th>Búsqueda (últimos 28 días)</th><th>Posición media · impresiones · clics</th></tr></thead><tbody>
+<tr><td>protege t</td><td>3,3 · 12 · 1 — le encuentran por su marca</td></tr>
+<tr><td>8.3-ic / 8.3 ic</td><td>9–10,5 · 7 · 0 — su guía de normativa ya roza la 1.ª página</td></tr>
+<tr><td>baden señal</td><td>36 · 11 · 0 — hay demanda y está en la 4.ª página</td></tr>
+<tr><td>adelantamiento prohibido</td><td>67,6 · 7 · 0 — producto con búsquedas, sin posicionar</td></tr>
+<tr><td>cinta de señalización para canalizaciones</td><td>60 · 1 · 1 — consigue clics incluso desde muy abajo</td></tr>
+</tbody></table><p class='small' style='padding:2mm 3mm'>Fuente: Search Console de PROTEGE-T. Más de 1/3 de las búsquedas que le muestran son de producto o normativa: hay mercado, falta posición.</p></div>
+ <div class="grid2" style="margin-top:4mm">
+  <div class="tile"><h4>Lo que ve la inteligencia artificial</h4><ul class='dot'><li>Título y descripción claros: «Señales, Vallas, Espejos y Seguridad Vial para Obras y Construcción».</li><li>Categorías bien definidas (balizamiento, vallas, señalización de obra, parking, cartelería).</li><li>Sin dirección ni reseñas visibles: a la IA le faltan señales de confianza.</li><li>robots.txt y llms.txt: no comprobados en esta revisión.</li></ul></div>
+  <div class="tile"><h4>Oportunidades concretas</h4><ul class='dot'><li>Subir «baden señal» y otras señales concretas con fichas completas (medidas, normativa, usos).</li><li>Más guías como la de la 8.3-IC, que ya funciona.</li><li>Reseñas de clientes profesionales con soporte NFC en la entrega.</li><li>Mostrar plazos de envío, como hace Obramat (24 h a obra).</li></ul></div>
+ </div>
+ <div class="dark" style="margin-top:4mm;font-size:9pt"><b style="font-size:10.5pt">Cómo explicarlo en 20 segundos</b>
+  <p style="margin-top:1.5mm"><b style="color:#fff">SEO</b> es que Google te muestre cuando alguien busca lo que vendes. <b style="color:#fff">GEO</b> es que ChatGPT, Gemini o los resúmenes con IA de Google te conozcan y te puedan recomendar cuando alguien les pregunta. Cada vez más clientes preguntan a la IA antes de comprar: si no te entiende, recomienda a otro. Nadie puede garantizar salir primero; lo que hacemos es darle a Google y a la IA motivos claros para tenerte en cuenta, y medirlo cada mes.</p></div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>3</span></div>
+</section>
+<section class="page">
+ <div class="hd"><img src="logo-innovai.svg"><span>Uso interno</span></div>
+ <div class="kick">Llamada 1 · seguimiento</div>
+ <h2 style="font-size:16pt">Hoy mismo · 3–5 minutos · <span class="g">objetivo: que espere la auditoría y conocer su caso</span></h2>
+ <div class="call"><div class='say'><b>Saludo:</b> «Hola, Miguel Ángel, soy [comercial] de innovAI. Te llamo por la auditoría gratuita que pediste en nuestra web. ¿Tienes un par de minutos?»</div><div class='say'><b>Confirmar:</b> «La tenemos casi lista. Antes de enviártela: ¿qué productos te interesa más vender y a qué tipo de cliente: constructoras, ayuntamientos, instaladores?»</div><div class='say'><b>Descubrir:</b> «¿Cómo os llegan hoy los pedidos de empresa? ¿Cuántas altas de profesionales tenéis al mes? ¿Qué os gustaría conseguir en los próximos 3 meses?»</div><div class='say'><b>Cerrar la llamada:</b> «Perfecto. Te la envío ahora por correo. La miras con calma y te llamo el [día] a las [hora] para contarte cómo lo resolveríamos. ¿Te va bien?»</div><p class='small'>Después: enviar la auditoría y apuntar día y hora de la llamada 2.</p></div>
+ <div class="kick" style="margin-top:7mm">Llamada 2 · oferta personalizada</div>
+ <h2 style="font-size:16pt">24–48 h después de enviar la auditoría · 10–15 min · <span class="g">objetivo: cerrar</span></h2>
+ <div class="call"><div class='say'><b>Repaso:</b> «¿Pudiste verla? Lo principal: por tu marca sales tercero, pero por «baden señal» estás en el puesto 36. Y tu artículo de la 8.3-IC ya está en la primera página: eso demuestra que el contenido funciona.»</div><div class='say'><b>Propuesta:</b> «Te proponemos un plan GEO + SEO para la tienda: categorías y fichas optimizadas, guías de normativa y reseñas de tus clientes profesionales, desde 49 €/mes, con informe cada mes.»</div><div class='say'><b>Seguridad:</b> «Tienes 30 días de garantía y te lo damos cerrado por escrito.»</div><div class='say'><b>Cierre:</b> «¿Empezamos con el plan completo este mes, o prefieres arrancar por la ficha de Google y las reseñas, desde 99 €?»</div><div class='say'><b>Extra NFC:</b> «Y para las reseñas, un soporte NFC: tus clientes acercan el móvil y dejan la reseña. Con la ficha configurada, 99 €.»</div><p class='small'>Si acepta: enviar la propuesta personalizada y avisar a Pablo.</p></div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>4</span></div>
+</section>
+<section class="page">
+ <div class="hd"><img src="logo-innovai.svg"><span>Uso interno</span></div>
+ <div class="kick">Objeciones</div>
+ <h2 style="font-size:16pt">Cómo responder <span class="g">sin presionar.</span></h2>
+ <div class="tile" style="padding:0;overflow:hidden;margin-top:2mm"><table class='t'><tr><td>«Ahora no tengo tiempo»</td><td>«Lo entiendo. Son 10 minutos; ¿te va mejor mañana a primera hora o a última de la tarde?»</td></tr><tr><td>«Es caro»</td><td>«Empezamos por la ficha de Google y las reseñas, desde 99 € de una vez, y decides el plan con resultados.»</td></tr><tr><td>«Ya tengo a alguien»</td><td>«Perfecto. Quédate la auditoría: si en algún momento quieres una segunda opinión, me llamas.»</td></tr><tr><td>«Me lo tengo que pensar»</td><td>«Claro. ¿Qué te gustaría tener más claro? Te llamo el [día] y lo cerramos o lo dejamos.»</td></tr><tr><td>«¿Me garantizáis salir primero?»</td><td>«Nadie puede garantizarlo honestamente. Sí te garantizamos el trabajo hecho y 30 días para devolverte el dinero.»</td></tr></table></div>
+ <div class="kick" style="margin-top:7mm">Productos NFC</div>
+ <h2 style="font-size:16pt">Un extra fácil <span class="g">en cualquier venta.</span></h2>
+ <div class="tile"><p style='font-size:9.4pt'>Para PROTEGE-T: <b>soporte NFC de reseñas</b> en el mostrador y <b>pegatinas NFC</b> en los paquetes o albaranes para que sus clientes profesionales dejen reseña con el móvil. Encaja con la prioridad 2 de la auditoría (confianza).</p><p class='small' style='margin-top:2mm'>Frase: «¿Sabes que puedes pedir la reseña con solo acercar el móvil? Tenemos un soporte que lo hace, desde 24,95 €, y si quieres te dejamos la ficha de Google configurada por 99 €.» Tienda: innovai.es/tienda.html</p></div>
+ <div class="soft" style="margin-top:5mm;font-size:8.8pt"><b>Reglas:</b> garantía de 30 días y presupuesto por escrito antes de empezar; forma de pago habitual 50 % al empezar y 50 % a la entrega. Nunca prometer posiciones en Google ni que ChatGPT le recomiende. Cualquier descuento o regalo que no esté en la tarifa, consultarlo antes con Pablo. Si pide pensarlo: fecha concreta para volver a llamar.</div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>5</span></div>
+</section>
+<section class="page">
+ <div class="hd"><img src="logo-innovai.svg"><span>Uso interno</span></div>
+ <div class="kick">Tus armas</div>
+ <h2 style="font-size:16pt">Tarifa completa <span class="g">(no hace falta decirla toda).</span></h2>
+ <div class="tile" style="padding:0;overflow:hidden;margin-top:2mm"><table class="pt"><thead><tr><th>Servicio (precios sin IVA)</th><th>Precio</th></tr></thead><tbody>
+<tr class="sec"><td colspan="2">Páginas web (cuota anual: dominio, hosting, SSL, correos y mantenimiento)</td></tr>
+<tr><td>Web Esencial · 1 página, hasta 5 secciones · 7–10 días</td><td>desde 250 € + 99 €/año</td></tr>
+<tr><td>Web Profesional · hasta 6 páginas, reservas, blog, Google Business · 14–21 días</td><td>desde 552 € + 179 €/año</td></tr>
+<tr><td>Web + Tienda · hasta 100 productos, pago con tarjeta · 14–21 días</td><td>desde 952 € + 290 €/año</td></tr>
+<tr class="sec"><td colspan="2">Packs web + agente de IA (alta + cuota mensual)</td></tr>
+<tr><td>Starter · web, agente IA por WhatsApp, Google Business, 1 correo</td><td>desde 479 € + 39 €/mes</td></tr>
+<tr><td>Growth · agente WhatsApp + web, plan de redes 3 meses, 3 correos</td><td>desde 631 € + 55 €/mes</td></tr>
+<tr><td>Enterprise · email marketing, panel de resultados, blog, Instagram, reseñas</td><td>desde 960 € + 119 €/mes</td></tr>
+<tr><td>Oferta de lanzamiento Starter (mientras esté activa en la web)</td><td>19,50 €/mes 3 meses</td></tr>
+<tr class="sec"><td colspan="2">Servicios sueltos</td></tr>
+<tr><td>Plan GEO + SEO mensual · que Google y la IA te encuentren y te recomienden</td><td>desde 49 €/mes</td></tr>
+<tr><td>Presencia en Google (alta y optimización de ficha)</td><td>desde 99 € pago único</td></tr>
+<tr><td>SEO local con publicidad</td><td>desde 69 €/mes</td></tr>
+<tr><td>Agente de IA suelto (prueba gratis 7 días)</td><td>desde 350 € + 69 €/mes</td></tr>
+<tr><td>Automatizaciones · pack de 3</td><td>desde 290 € · desde 690 €</td></tr>
+<tr><td>Registro horario digital (mín. 29 €/mes)</td><td>desde 2,50 €/empleado/mes</td></tr>
+<tr><td>Programas a medida</td><td>sobre pedido</td></tr>
+<tr class="sec"><td colspan="2">Productos NFC (precio final con IVA y envío incluidos · innovai.es/tienda.html)</td></tr>
+<tr><td>Soporte NFC de reseñas de Google para el mostrador · con alta y configuración de la ficha</td><td>24,95 € · 99 €</td></tr>
+<tr><td>Tarjeta NFC con QR de Google e Instagram · 1 / 5 / 10 / 50 uds.</td><td>19,95 / 51,95 / 77,95 / 246,95 €</td></tr>
+<tr><td>Tarjeta NFC de contacto con su logo · 1 / 5 / 10 / 50 uds.</td><td>15,95 / 41,95 / 62,95 / 197,95 €</td></tr>
+<tr><td>Pegatinas NFC · 5 / 50 / 100 uds. (no sobre metal)</td><td>9,95 / 21,95 / 37,95 €</td></tr>
+<tr><td>Llaveros NFC (Google, Instagram o WhatsApp) · 1 / 5 / 10 uds.</td><td>9,95 / 28,95 / 38,45 €</td></tr>
+<tr><td>Pulseras NFC · 5 / 10 / 20 uds. · RFID para taquillas y fichaje</td><td>desde 37,95 € · desde 31,95 €</td></tr>
+</tbody></table></div>
+ <div class="foot"><span>innovAI · Guion comercial · PROTEGE-T · USO INTERNO, NO ENVIAR AL CLIENTE</span><span>6</span></div>
+</section></body></html>

@@ -10,6 +10,8 @@ def rep(m):
     if v is not None and str(v).strip(): return str(v) if k.endswith('_html') else html.escape(str(v))
     return k if re.fullmatch(r's\d',k) else f'<span class="f">[{k}]</span>'
 out=re.sub(r'\{\{(\w+)\}\}',rep,t)
+falta=sorted(set(re.findall(r'\[(\w+)\]</span>',out)))
+if falta: print('AVISO: campos sin rellenar: '+', '.join(falta),file=sys.stderr)
 base=re.sub(r'[^A-Za-z0-9]+','-',d.get('empresa','plantilla')).strip('-')
 pdf=sys.argv[3] if len(sys.argv)>3 else os.path.join(here,'Auditoria-%s-innovAI.pdf'%base)
 tmp=os.path.join(here,'_tmp_'+os.path.basename(tpl)); open(tmp,'w').write(out)
