@@ -157,6 +157,7 @@ function diag_cms(string $html, array $h): array {
 
 function diag_robots(string $origin): array {
     $r = diag_get($origin . '/robots.txt', 10);
+    if (diag_blq($r)) return ['existe' => null, 'no_comprobado' => 'el servidor bloqueó la consulta (HTTP ' . $r['status'] . ')'];
     if ($r['status'] !== 200 || stripos($r['headers']['content-type'] ?? 'text/plain', 'html') !== false) return ['existe' => false, 'status' => $r['status']];
     $bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'Google-Extended', 'PerplexityBot', 'ClaudeBot', 'Applebot-Extended', 'CCBot'];
     $groups = []; $gi = -1; $prevUa = false; $sitemaps = [];
@@ -183,8 +184,9 @@ function diag_robots(string $origin): array {
 
 function diag_sitemap(string $origin, array $declarados): array {
     $cands = array_merge($declarados, [$origin . '/sitemap.xml', $origin . '/sitemap_index.xml', $origin . '/wp-sitemap.xml']);
+    $blq = false;
     foreach (array_unique($cands) as $u) {
-        $r = diag_get($u, 12);
+        $r = diag_get($u, 12); if (diag_blq($r)) { $blq = true; continue; }
         if ($r['status'] !== 200 || !str_contains($r['body'], '<')) continue;
         if (!preg_match('~<(urlset|sitemapindex)~i', $r['body'])) continue;
         $urls = 0; $last = '';
@@ -198,8 +200,10 @@ function diag_sitemap(string $origin, array $declarados): array {
         $leer($r['body']);
         return ['existe' => true, 'url' => $u, 'urls' => $urls, 'ultima_modificacion' => $last];
     }
-    return ['existe' => false];
+    return $blq ? ['existe' => null, 'no_comprobado' => 'el servidor bloqueó la consulta'] : ['existe' => false];
 }
+
+function diag_blq(array $r): bool { return in_array($r['status'], [401, 403, 406, 429, 503], true) || $r['status'] === 0; }
 
 function diag_wayback(string $host): array {
     $h = preg_replace('/^www\./', '', $host);
@@ -282,7 +286,12 @@ function diag_google(array $a): array {
 function diag_problemas(array $D): array {
     $p = [];
     $add = function (string $g, string $que, string $prueba) use (&$p) { $p[] = ['gravedad' => $g, 'problema' => $que, 'prueba' => $prueba]; };
-    if (!$D['respuesta']['carga']) { $add('alta', 'La web no carga', $D['respuesta']['error'] ?: 'HTTP ' . $D['respuesta']['status']); return $p; }
+    if (!$D['respuesta']['carga']) {
+        if (!empty($D['respuesta']['bloqueado_para_analisis'])) $add('verificar', 'NO SE PUDO ANALIZAR: el servidor de la web rechazó la comprobación automática. Eso NO significa que la web falle. Ábrela tú y no digas al cliente que no funciona.', $D['respuesta']['error'] ?: 'HTTP ' . $D['respuesta']['status']);
+        elseif (($D['respuesta']['status'] ?? 0) === 0 && str_contains($D['respuesta']['error'] ?? '', 'DNS')) $add('alta', 'La web no existe o el dominio no tiene DNS', $D['respuesta']['error']);
+        else $add('alta', 'La web da error al abrirla (compruébalo abriéndola tú antes de decírselo al cliente)', $D['respuesta']['error'] ?: 'HTTP ' . $D['respuesta']['status']);
+        return $p;
+    }
     $h = $D['pagina'] ?? [];
     if (!$D['https']['https_disponible']) $add('alta', 'Sin HTTPS (el navegador la marca como «No segura»)', 'No responde en el puerto 443');
     elseif (empty($D['respuesta']['acaba_en_https'])) $add('alta', 'No redirige a HTTPS', 'URL final: ' . $D['respuesta']['url_final']);
@@ -300,17 +309,17 @@ function diag_problemas(array $D): array {
     if (($h['formularios'] ?? 0) === 0) $add('baja', 'Sin formulario de contacto en la portada', '0 formularios');
     if (($h['imagenes'] ?? 0) > 0 && ($h['imagenes_sin_alt'] ?? 0) / max(1, $h['imagenes']) > 0.5) $add('baja', 'Imágenes sin descripción (alt)', $h['imagenes_sin_alt'] . ' de ' . $h['imagenes']);
     if (!empty($h['anio_copyright']) && $h['anio_copyright'] < (int)date('Y') - 1) $add('media', 'Señal de web abandonada: copyright antiguo', '© ' . $h['anio_copyright']);
-    if (!$D['robots']['existe']) $add('baja', 'Sin robots.txt', 'HTTP ' . ($D['robots']['status'] ?? ''));
+    if ($D['robots']['existe'] === false) $add('baja', 'Sin robots.txt', 'HTTP ' . ($D['robots']['status'] ?? ''));
     else foreach (['GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'Google-Extended', 'Bingbot'] as $b) if (($D['robots']['bots'][$b] ?? '') === 'BLOQUEADO') $add('alta', "Bloquea a $b en robots.txt (esa IA/buscador no puede leer la web)", 'robots.txt');
-    if (!$D['sitemap']['existe']) $add('media', 'Sin mapa del sitio (sitemap.xml)', 'No encontrado');
-    if (!$D['llms_txt']) $add('baja', 'Sin llms.txt (guía para las IA)', '/llms.txt no existe');
+    if ($D['sitemap']['existe'] === false) $add('media', 'Sin mapa del sitio (sitemap.xml)', 'No encontrado');
+    if ($D['llms_txt'] === false) $add('baja', 'Sin llms.txt (guía para las IA)', '/llms.txt no existe');
     $ps = $D['pagespeed'];
     if (!empty($ps['ok'])) {
         if ($ps['rendimiento'] !== null && $ps['rendimiento'] < 50) $add('alta', 'Muy lenta en móvil', 'PageSpeed rendimiento ' . $ps['rendimiento'] . '/100 · LCP ' . $ps['lcp']);
         elseif ($ps['rendimiento'] !== null && $ps['rendimiento'] < 80) $add('media', 'Lenta en móvil', 'PageSpeed rendimiento ' . $ps['rendimiento'] . '/100 · LCP ' . $ps['lcp']);
     }
-    if (!array_filter($D['medicion']['medicion_y_cookies'], fn($s) => str_starts_with($s, 'Google Analytics 4') || str_starts_with($s, 'Google Tag'))) $add('baja', 'No mide visitas (sin Google Analytics 4)', 'No se ha encontrado etiqueta G- ni GTM');
-    $orden = ['alta' => 0, 'media' => 1, 'baja' => 2];
+    if (!array_filter($D['medicion']['medicion_y_cookies'], fn($s) => str_starts_with($s, 'Google Analytics 4') || str_starts_with($s, 'Google Tag'))) $add('verificar', 'No se ve Google Analytics en el código de la portada (puede cargarse de otra forma: pregúntale si mide sus visitas)', 'Sin etiqueta G- ni GTM en el HTML');
+    $orden = ['verificar' => -1, 'alta' => 0, 'media' => 1, 'baja' => 2];
     usort($p, fn($a, $b) => $orden[$a['gravedad']] <=> $orden[$b['gravedad']]);
     return $p;
 }
@@ -327,7 +336,12 @@ function diag_web(string $web, bool $pagespeed): array {
     }
     $r = diag_get('https://' . $host . '/', 20);
     if (!$r['ok'] || $r['status'] >= 400 || $r['status'] === 0) { $r2 = diag_get('http://' . $host . '/', 20); if ($r2['ok'] && $r2['status'] > 0 && $r2['status'] < 400) $r = $r2; }
-    $D['respuesta'] = ['carga' => $r['ok'] && $r['status'] > 0 && $r['status'] < 400, 'status' => $r['status'], 'error' => $r['error'], 'url_final' => $r['final_url'],
+    if (in_array($r['status'], [401, 403, 406, 429, 503], true)) {   // posible protección anti-robots: reintento como navegador de escritorio
+        sleep(2); $r3 = diag_get('https://' . $host . '/', 20, true, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
+        if ($r3['ok'] && $r3['status'] > 0 && $r3['status'] < 400) $r = $r3;
+    }
+    $D['respuesta'] = ['carga' => $r['ok'] && $r['status'] > 0 && $r['status'] < 400,
+        'bloqueado_para_analisis' => in_array($r['status'], [401, 403, 406, 429, 503], true) || ($r['status'] === 0 && $r['error'] !== ''), 'status' => $r['status'], 'error' => $r['error'], 'url_final' => $r['final_url'],
         'acaba_en_https' => str_starts_with($r['final_url'], 'https://'), 'redirecciones' => $r['redirecciones'], 'tiempo_respuesta_s' => $r['tiempo_s'], 'peso_html_kb' => round(strlen($r['body']) / 1024)];
     $http = diag_get('http://' . $host . '/', 12, false);
     $D['respuesta']['http_redirige_a_https'] = in_array($http['status'], [301, 302, 307, 308], true) && str_starts_with(strtolower($http['headers']['location'] ?? ''), 'https://');
@@ -340,7 +354,7 @@ function diag_web(string $web, bool $pagespeed): array {
     $D['robots'] = diag_robots($origin);
     $D['sitemap'] = diag_sitemap($origin, $D['robots']['sitemaps_declarados'] ?? []);
     $l = diag_get($origin . '/llms.txt', 8);
-    $D['llms_txt'] = $l['status'] === 200 && stripos($l['headers']['content-type'] ?? '', 'html') === false && strlen(trim($l['body'])) > 20;
+    $D['llms_txt'] = diag_blq($l) ? null : $l['status'] === 200 && stripos($l['headers']['content-type'] ?? '', 'html') === false && strlen(trim($l['body'])) > 20;
     $D['archivo_historico'] = diag_wayback($host);
     $D['pagespeed'] = $pagespeed ? diag_pagespeed($r['final_url']) : ['ok' => false, 'error' => 'no pedido'];
     $D['problemas'] = diag_problemas($D);
