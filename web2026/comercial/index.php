@@ -32,6 +32,9 @@ function stripe_post(string $path, array $data): array {
     if (!is_array($j) || isset($j['error'])) throw new RuntimeException('Stripe: ' . ($j['error']['message'] ?? 'sin respuesta'));
     return $j;
 }
+function com_pct(float $base): int { return $base > 750 ? 20 : ($base > 300 ? 15 : 10); }
+function com_eur(float $base): float { return round($base * com_pct($base) / 100, 2); }
+function eur($n, int $d = 2): string { return number_format((float)$n, $d, ',', '.') . ' €'; }
 function tel_link(string $t): string { $d = preg_replace('/[^\d+]/', '', $t); if ($d && $d[0] !== '+' && strlen($d) === 9) $d = '+34' . $d; return $d; }
 
 // ---------- quién es ----------
@@ -287,7 +290,7 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
         <div class="row2"><div><label>Nuevo estado</label><select name="estado" id="est"><?php foreach (ESTADOS as $k => $x): ?><option value="<?= $k ?>" <?= $L['estado'] === $k ? 'selected' : '' ?>><?= e($x[0]) ?></option><?php endforeach; ?></select></div>
         <div><label>Próxima acción (fecha)</label><input type="date" name="prox_fecha" value="<?= e(substr($L['proxima']['fecha'] ?? '', 0, 10)) ?>"></div></div>
         <label>¿Qué toca hacer?</label><input name="prox_texto" placeholder="Ej.: Llamada 2 con la propuesta" value="<?= e($L['proxima']['texto'] ?? '') ?>">
-        <div id="win" style="display:none"><div class="row2"><div><label>Importe vendido (€, sin IVA)</label><input name="importe" inputmode="decimal" placeholder="552"></div><div><label>Qué ha contratado</label><input name="servicios" placeholder="Web Profesional + soporte NFC"></div></div></div>
+        <div id="win" style="display:none"><div class="row2"><div><label>Importe vendido (€, sin IVA)</label><input name="importe" id="impv" inputmode="decimal" placeholder="552"><div class="hint" id="comv"></div></div><div><label>Qué ha contratado</label><input name="servicios" placeholder="Web Profesional + soporte NFC"></div></div></div>
         <div id="lost" style="display:none"><label>Motivo de pérdida</label><input name="motivo" placeholder="Precio, ya tiene proveedor, no contesta…"></div>
         <div class="btns"><button class="btn">Guardar</button></div></form></div><?php endif; ?>
       <?php if ($edit): ?><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:4px">Enlace de pago</h3><p class="hint">Crea un enlace para que pague con tarjeta o Bizum. Sirve para un solo pago y el dinero va directo a la cuenta de innovAI. Le pedirá sus datos de facturación.</p>
@@ -311,7 +314,8 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
         <dt>Web</dt><dd><?= $L['web'] ? '<a target="_blank" rel="noopener" href="' . e(preg_match('#^https?://#', $L['web']) ? $L['web'] : 'https://' . $L['web']) . '">' . e($L['web']) . '</a>' : 'No tiene' ?></dd>
         <dt>Le interesa</dt><dd><?= e($L['servicio'] ?: '—') ?></dd><dt>Mensaje</dt><dd style="white-space:pre-wrap"><?= e($L['mensaje'] ?: '—') ?></dd>
         <?php if ($L['proxima']): ?><dt>Próxima</dt><dd><?= $prox($L) ?></dd><?php endif; ?>
-        <?php if ($L['venta']): ?><dt>Venta</dt><dd><b><?= e(number_format((float)$L['venta']['importe'], 2, ',', '.')) ?> €</b> · <?= e($L['venta']['servicios']) ?></dd><?php endif; ?>
+        <?php if ($L['venta']): ?><dt>Venta</dt><dd><b><?= e(eur($L['venta']['importe'])) ?></b> sin IVA · <?= e($L['venta']['servicios']) ?></dd>
+        <dt>Comisión</dt><dd><b><?= e(eur(com_eur((float)$L['venta']['importe']))) ?></b> (<?= com_pct((float)$L['venta']['importe']) ?> %) · <?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?></dd><?php endif; ?>
         <?php if (!empty($L['motivo'])): ?><dt>Perdido por</dt><dd><?= e($L['motivo']) ?></dd><?php endif; ?></dl>
         <?php if ($edit): ?><details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Corregir datos</summary><form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="datos"><input type="hidden" name="id" value="<?= e($L['id']) ?>">
           <?php foreach (['nombre' => 'Nombre', 'empresa' => 'Empresa', 'telefono' => 'Teléfono', 'email' => 'Email', 'web' => 'Web'] as $k => $t): ?><label><?= $t ?></label><input name="<?= $k ?>" value="<?= e($L[$k]) ?>"><?php endforeach; ?>
@@ -323,7 +327,8 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
         <li><b>Cierra:</b> «Ganado» con importe, o «Perdido» con el motivo.</li></ol></div>
     </div>
   </div>
-  <script>const s=document.getElementById('est');if(s){const f=()=>{document.getElementById('win').style.display=s.value==='ganado'?'block':'none';document.getElementById('lost').style.display=s.value==='perdido'?'block':'none'};s.addEventListener('change',f);f();}</script>
+  <script>const s=document.getElementById('est');if(s){const f=()=>{document.getElementById('win').style.display=s.value==='ganado'?'block':'none';document.getElementById('lost').style.display=s.value==='perdido'?'block':'none'};s.addEventListener('change',f);f();}
+const iv=document.getElementById('impv');if(iv){const c=()=>{const b=(v=>parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v))(iv.value||'')||0;const p=b>750?20:(b>300?15:10);document.getElementById('comv').textContent=b?('Tu comisión: '+(b*p/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' € ('+p+' %)'):'';};iv.addEventListener('input',c);}</script>
 
 <?php elseif ($v === 'nuevo'): ?>
   <h1>Nuevo cliente</h1><p class="sub">Para clientes que te llegan por teléfono, WhatsApp, recomendación o puerta fría.</p>
@@ -335,12 +340,12 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
 
 <?php elseif ($v === 'panel'):
     $mes = date('Y-m'); $ppl = array_merge($me['admin'] ? array_keys(array_filter($users, fn($u) => empty($u['desactivado']))) : [$me['id']]);
-    $st = function ($uid) use ($leads, $mes) { $r = ['asig' => 0, 'llam' => 0, 'llamMes' => 0, 'prop' => 0, 'gan' => 0, 'perd' => 0, 'eur' => 0.0, 'eurMes' => 0.0, 'late' => 0];
+    $st = function ($uid) use ($leads, $mes) { $r = ['asig' => 0, 'llam' => 0, 'llamMes' => 0, 'prop' => 0, 'gan' => 0, 'perd' => 0, 'eur' => 0.0, 'eurMes' => 0.0, 'com' => 0.0, 'comMes' => 0.0, 'late' => 0];
         foreach ($leads as $L) {
             foreach ($L['acciones'] as $a) if ($a['usuario'] === $uid && in_array($a['tipo'], ['Llamada', 'Reunión (Meet)', 'Visita'], true)) { $r['llam']++; if (str_starts_with($a['fecha'], $mes)) $r['llamMes']++; }
             if ($L['asignado'] !== $uid) continue; $r['asig']++;
             if (in_array($L['estado'], ['propuesta', 'negociando'], true)) $r['prop']++;
-            if ($L['estado'] === 'ganado') { $r['gan']++; $r['eur'] += (float)($L['venta']['importe'] ?? 0); if (str_starts_with($L['venta']['fecha'] ?? '', $mes)) $r['eurMes'] += (float)($L['venta']['importe'] ?? 0); }
+            if ($L['estado'] === 'ganado') { $r['gan']++; $b = (float)($L['venta']['importe'] ?? 0); $r['eur'] += $b; $r['com'] += com_eur($b); if (str_starts_with($L['venta']['fecha'] ?? '', $mes)) { $r['eurMes'] += $b; $r['comMes'] += com_eur($b); } }
             if ($L['estado'] === 'perdido') $r['perd']++;
             if (!empty($L['proxima']['fecha']) && substr($L['proxima']['fecha'], 0, 10) < date('Y-m-d') && !in_array($L['estado'], ['ganado', 'perdido'], true)) $r['late']++;
         } return $r; };
@@ -349,10 +354,22 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
   <?php if ($me['admin']): ?><div class="grid g4" style="margin-bottom:18px">
     <div class="card kpi"><b><?= $tot ?></b><span>Solicitudes totales</span></div><div class="card kpi"><b><?= $libres ?></b><span>Sin asignar</span></div>
     <div class="card kpi"><b><?= count($gan) ?></b><span>Ventas cerradas</span></div><div class="card kpi"><b><?= e(number_format(array_sum(array_map(fn($L) => (float)($L['venta']['importe'] ?? 0), $gan)), 0, ',', '.')) ?> €</b><span>Facturado (sin IVA)</span></div></div><?php endif; ?>
-  <div class="tw"><table><thead><tr><th>Comercial</th><th>Clientes</th><th>Llamadas (mes)</th><th>Propuestas abiertas</th><th>Ganados</th><th>Perdidos</th><th>Conversión</th><th>Vendido (mes / total)</th><th>Atrasados</th></tr></thead><tbody>
+  <div class="tw"><table><thead><tr><th>Comercial</th><th>Clientes</th><th>Llamadas (mes)</th><th>Propuestas abiertas</th><th>Ganados</th><th>Perdidos</th><th>Conversión</th><th>Vendido (mes / total)</th><th>Comisión (mes / total)</th><th>Atrasados</th></tr></thead><tbody>
   <?php foreach ($ppl as $uid): $r = $st($uid); $cerr = $r['gan'] + $r['perd']; ?><tr><td><b><?= e(uname($uid)) ?></b></td><td><?= $r['asig'] ?></td><td><?= $r['llamMes'] ?> <span class="hint">(<?= $r['llam'] ?>)</span></td><td><?= $r['prop'] ?></td><td><?= $r['gan'] ?></td><td><?= $r['perd'] ?></td>
-    <td><?= $cerr ? round($r['gan'] / $cerr * 100) . ' %' : '—' ?></td><td><?= e(number_format($r['eurMes'], 0, ',', '.')) ?> € / <?= e(number_format($r['eur'], 0, ',', '.')) ?> €</td><td class="<?= $r['late'] ? 'late' : '' ?>"><?= $r['late'] ?></td></tr><?php endforeach;
-  if (!$ppl): ?><tr><td colspan="9" class="hint" style="padding:22px">Aún no hay comerciales. Invítalos desde «Equipo».</td></tr><?php endif; ?></tbody></table></div>
+    <td><?= $cerr ? round($r['gan'] / $cerr * 100) . ' %' : '—' ?></td><td><?= e(number_format($r['eurMes'], 0, ',', '.')) ?> € / <?= e(number_format($r['eur'], 0, ',', '.')) ?> €</td><td><b><?= e(eur($r['comMes'])) ?></b> / <?= e(eur($r['com'])) ?></td><td class="<?= $r['late'] ? 'late' : '' ?>"><?= $r['late'] ?></td></tr><?php endforeach;
+  if (!$ppl): ?><tr><td colspan="10" class="hint" style="padding:22px">Aún no hay comerciales. Invítalos desde «Equipo».</td></tr><?php endif; ?></tbody></table></div>
+  <?php $vm = array_filter($leads, fn($L) => $L['estado'] === 'ganado' && str_starts_with($L['venta']['fecha'] ?? '', $mes) && ($me['admin'] || ($L['venta']['usuario'] ?? $L['asignado']) === $me['id'])); usort($vm, fn($a, $b) => strcmp($b['venta']['fecha'], $a['venta']['fecha'])); ?>
+  <div class="grid g2" style="margin-top:18px">
+  <div class="card"><h3 style="margin-bottom:10px">Ventas y comisiones del mes</h3>
+    <?php if (!$vm): ?><p class="hint">Aún no hay ventas este mes. Cuando marques un cliente como «Ganado» con su importe, aparecerá aquí con su comisión.</p><?php else: ?>
+    <div class="tw"><table><thead><tr><th>Fecha</th><th>Cliente</th><?php if ($me['admin']): ?><th>Comercial</th><?php endif; ?><th>Venta sin IVA</th><th>%</th><th>Comisión</th></tr></thead><tbody>
+    <?php foreach ($vm as $L): $b = (float)$L['venta']['importe']; ?><tr><td><?= e(dia($L['venta']['fecha'])) ?></td><td><a href="./?v=ficha&id=<?= e($L['id']) ?>"><?= e($L['empresa'] ?: $L['nombre']) ?></a></td><?php if ($me['admin']): ?><td><?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?></td><?php endif; ?><td><?= e(eur($b)) ?></td><td><?= com_pct($b) ?> %</td><td><b><?= e(eur(com_eur($b))) ?></b></td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?></div>
+  <div class="card"><h3 style="margin-bottom:6px">Calcula tu comisión</h3><p class="hint">Se calcula por cada venta, sobre el importe sin IVA.</p>
+    <ul style="font-size:14px;color:var(--mut);padding-left:18px;margin:10px 0"><li>Hasta 300 € → <b>10 %</b></li><li>Más de 300 € → <b>15 %</b></li><li>Más de 750 € → <b>20 %</b></li></ul>
+    <label>Importe de la venta (€, sin IVA)</label><input id="cbase" inputmode="decimal" placeholder="550">
+    <div id="cres" style="margin-top:10px;font-size:20px;font-weight:700"></div></div></div>
+  <script>const cb=document.getElementById('cbase');cb.addEventListener('input',()=>{const b=(v=>parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v))(cb.value||'')||0;const p=b>750?20:(b>300?15:10);document.getElementById('cres').textContent=b?((b*p/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' € de comisión ('+p+' %)'):'';});</script>
 
 <?php elseif ($v === 'equipo' && $me['admin']):
     $link = $_SESSION['inv_link'] ?? null; unset($_SESSION['inv_link']); ?>
