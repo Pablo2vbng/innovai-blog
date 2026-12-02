@@ -23,6 +23,15 @@ function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'
 function now(): string { return date('Y-m-d H:i'); }
 function fecha($s): string { if (!$s) return ''; $t = strtotime((string)$s); return $t ? date('d/m/Y H:i', $t) : (string)$s; }
 function dia($s): string { if (!$s) return ''; $t = strtotime((string)$s); return $t ? date('d/m/Y', $t) : (string)$s; }
+function stripe_post(string $path, array $data): array {
+    $key = (string)cfg('stripe_links_key');
+    if ($key === '') throw new RuntimeException('Falta la clave de Stripe para enlaces de pago (Pablo la pone en Ajustes del hub).');
+    $ch = curl_init('https://api.stripe.com/v1/' . $path);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_USERPWD => $key . ':', CURLOPT_POSTFIELDS => http_build_query($data)]);
+    $j = json_decode((string)curl_exec($ch), true); curl_close($ch);
+    if (!is_array($j) || isset($j['error'])) throw new RuntimeException('Stripe: ' . ($j['error']['message'] ?? 'sin respuesta'));
+    return $j;
+}
 function tel_link(string $t): string { $d = preg_replace('/[^\d+]/', '', $t); if ($d && $d[0] !== '+' && strlen($d) === 9) $d = '+34' . $d; return $d; }
 
 // ---------- quién es ----------
@@ -109,6 +118,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($L['estado'] === 'perdido') { $L['proxima'] = null; $L['motivo'] = $clean('motivo', 200); }
                 $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id&ok=1"); exit;
             }
+        } elseif ($act === 'cobro' && $puede($L)) {
+            $con = $clean('concepto', 120); $imp = round((float)str_replace(',', '.', (string)($_POST['importe'] ?? '0')), 2);
+            if ($con === '' || $imp < 1 || $imp > 5000) $err = 'Escribe el concepto y un importe entre 1 y 5.000 € (IVA incluido).';
+            else { try {
+                $nom = $con . ' · ' . ($L['empresa'] ?: $L['nombre']);
+                $pr = stripe_post('prices', ['currency' => 'eur', 'unit_amount' => (int)round($imp * 100), 'product_data[name]' => mb_substr($nom, 0, 200), 'metadata[lead]' => $id]);
+                $pl = stripe_post('payment_links', ['line_items[0][price]' => $pr['id'], 'line_items[0][quantity]' => 1,
+                    'billing_address_collection' => 'required', 'tax_id_collection[enabled]' => 'true', 'phone_number_collection[enabled]' => 'true',
+                    'restrictions[completed_sessions][limit]' => 1, 'metadata[lead]' => $id, 'metadata[comercial]' => $me['id'], 'metadata[concepto]' => mb_substr($con, 0, 200)]);
+                $L['pagos'][] = ['fecha' => now(), 'usuario' => $me['id'], 'concepto' => $con, 'importe' => $imp, 'url' => $pl['url'], 'id' => $pl['id']];
+                $L['acciones'][] = ['fecha' => now(), 'usuario' => $me['id'], 'tipo' => 'Nota interna', 'resultado' => '', 'resumen' => 'Enlace de pago creado: ' . $con . ' · ' . number_format($imp, 2, ',', '.') . ' € (IVA incl.)'];
+                $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id&pago=1"); exit;
+            } catch (Throwable $ex) { $err = $ex->getMessage(); } }
         } elseif ($act === 'asignar' && $L) {
             $a = (string)($_POST['a'] ?? '');
             if (!$me['admin']) { http_response_code(403); exit('Solo Pablo asigna clientes.'); }
@@ -268,6 +290,16 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
         <div id="win" style="display:none"><div class="row2"><div><label>Importe vendido (€, sin IVA)</label><input name="importe" inputmode="decimal" placeholder="552"></div><div><label>Qué ha contratado</label><input name="servicios" placeholder="Web Profesional + soporte NFC"></div></div></div>
         <div id="lost" style="display:none"><label>Motivo de pérdida</label><input name="motivo" placeholder="Precio, ya tiene proveedor, no contesta…"></div>
         <div class="btns"><button class="btn">Guardar</button></div></form></div><?php endif; ?>
+      <?php if ($edit): ?><div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:4px">Enlace de pago</h3><p class="hint">Crea un enlace para que pague con tarjeta o Bizum. Sirve para un solo pago y el dinero va directo a la cuenta de innovAI. Le pedirá sus datos de facturación.</p>
+      <form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="cobro"><input type="hidden" name="id" value="<?= e($L['id']) ?>">
+        <div class="row2"><div><label>Concepto</label><input name="concepto" placeholder="50 % Pack Presencia" required></div><div><label>Importe (€, IVA incluido)</label><input name="importe" inputmode="decimal" placeholder="178,48" required></div></div>
+        <div class="btns"><button class="btn o">Crear enlace de pago</button></div></form>
+        <?php if (!empty($L['pagos'])): ?><ul class="tl" style="margin-top:12px"><?php foreach (array_reverse($L['pagos']) as $i => $pg): $msg = 'Hola ' . $L['nombre'] . ', aquí tienes el enlace para el pago de «' . $pg['concepto'] . '» (' . number_format($pg['importe'], 2, ',', '.') . ' €). Puedes pagar con tarjeta o Bizum: ' . $pg['url']; ?>
+          <li><div class="m"><?= e(fecha($pg['fecha'])) ?> · <?= e(uname($pg['usuario'])) ?> · <b><?= e(number_format($pg['importe'], 2, ',', '.')) ?> €</b> · <?= e($pg['concepto']) ?></div>
+          <div class="copy" id="pg<?= $i ?>" style="margin:6px 0;word-break:break-all"><?= e($pg['url']) ?></div>
+          <div class="btns"><button type="button" class="btn s" onclick="navigator.clipboard.writeText(document.getElementById('pg<?= $i ?>').textContent);this.textContent='Copiado'">Copiar enlace</button>
+          <?php if ($L['telefono']): ?><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/<?= e(ltrim($wa, '+')) ?>?text=<?= e(rawurlencode($msg)) ?>">Enviar por WhatsApp</a><?php endif; ?></div></li>
+        <?php endforeach; ?></ul><?php endif; ?></div><?php endif; ?>
       <div class="card"><h3 style="margin-bottom:12px">Historial</h3>
         <?php if (!$L['acciones']): ?><p class="hint">Todavía no hay acciones. La primera: llamarle hoy.</p><?php else: ?><ul class="tl"><?php foreach (array_reverse($L['acciones']) as $a): ?>
           <li><div class="m"><?= e(fecha($a['fecha'])) ?> · <?= e(uname($a['usuario'])) ?> · <b><?= e($a['tipo']) ?></b><?= $a['resultado'] ? ' · ' . e($a['resultado']) : '' ?></div><?php if ($a['resumen']): ?><p><?= e($a['resumen']) ?></p><?php endif; ?></li>
