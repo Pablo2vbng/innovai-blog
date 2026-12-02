@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pr = stripe_post('prices', ['currency' => 'eur', 'unit_amount' => (int)round($imp * 100), 'product_data[name]' => mb_substr($nom, 0, 200), 'metadata[lead]' => $id]);
                 $pl = stripe_post('payment_links', ['line_items[0][price]' => $pr['id'], 'line_items[0][quantity]' => 1,
                     'billing_address_collection' => 'required', 'tax_id_collection[enabled]' => 'true', 'phone_number_collection[enabled]' => 'true',
-                    'restrictions[completed_sessions][limit]' => 1, 'metadata[lead]' => $id, 'metadata[comercial]' => $me['id'], 'metadata[concepto]' => mb_substr($con, 0, 200)]);
+                    'restrictions[completed_sessions][limit]' => 1, 'managed_payments[enabled]' => 'false', 'metadata[lead]' => $id, 'metadata[comercial]' => $me['id'], 'metadata[concepto]' => mb_substr($con, 0, 200)]);
                 $L['pagos'][] = ['fecha' => now(), 'usuario' => $me['id'], 'concepto' => $con, 'importe' => $imp, 'url' => $pl['url'], 'id' => $pl['id']];
                 $L['acciones'][] = ['fecha' => now(), 'usuario' => $me['id'], 'tipo' => 'Nota interna', 'resultado' => '', 'resumen' => 'Enlace de pago creado: ' . $con . ' · ' . number_format($imp, 2, ',', '.') . ' € (IVA incl.)'];
                 $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id&pago=1"); exit;
