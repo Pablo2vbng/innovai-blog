@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $est = $_POST['estado'] ?? ''; if (isset(ESTADOS[$est])) $L['estado'] = $est;
                 $pf = $clean('prox_fecha', 20); $pt = $clean('prox_texto', 200);
                 $L['proxima'] = $pf ? ['fecha' => $pf, 'texto' => $pt ?: 'Volver a contactar'] : null;
-                if ($L['estado'] === 'ganado') { $imp = (float)str_replace(',', '.', (string)($_POST['importe'] ?? '0')); $L['venta'] = ['importe' => $imp, 'servicios' => $clean('servicios', 300), 'fecha' => now(), 'usuario' => $L['asignado'] ?? $me['id']]; $L['proxima'] = null; }
+                if ($L['estado'] === 'ganado') { $imp = (float)str_replace(',', '.', (string)($_POST['importe'] ?? '0')); $L['venta'] = ['cobrado' => $L['venta']['cobrado'] ?? null, 'importe' => $imp, 'servicios' => $clean('servicios', 300), 'fecha' => now(), 'usuario' => $L['asignado'] ?? $me['id']]; $L['proxima'] = null; }
                 if ($L['estado'] === 'perdido') { $L['proxima'] = null; $L['motivo'] = $clean('motivo', 200); }
                 $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id&ok=1"); exit;
             }
@@ -134,6 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $L['acciones'][] = ['fecha' => now(), 'usuario' => $me['id'], 'tipo' => 'Nota interna', 'resultado' => '', 'resumen' => 'Enlace de pago creado: ' . $con . ' · ' . number_format($imp, 2, ',', '.') . ' € (IVA incl.)'];
                 $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id&pago=1"); exit;
             } catch (Throwable $ex) { $err = $ex->getMessage(); } }
+        } elseif ($me['admin'] && $act === 'cobrado' && $L && !empty($L['venta'])) {
+            $on = ($_POST['v'] ?? '') === '1';
+            $L['venta']['cobrado'] = $on ? now() : null;
+            $L['acciones'][] = ['fecha' => now(), 'usuario' => $me['id'], 'tipo' => 'Nota interna', 'resultado' => '', 'resumen' => $on ? 'Cliente ha pagado todo. Comisión liberada: ' . eur(com_eur((float)$L['venta']['importe'])) : 'Cobro desmarcado: la comisión vuelve a pendiente.'];
+            $leads[$id] = $L; cput('leads', $leads); header("Location: ./?v=ficha&id=$id"); exit;
         } elseif ($act === 'asignar' && $L) {
             $a = (string)($_POST['a'] ?? '');
             if (!$me['admin']) { http_response_code(403); exit('Solo Pablo asigna clientes.'); }
@@ -315,7 +320,9 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
         <dt>Le interesa</dt><dd><?= e($L['servicio'] ?: '—') ?></dd><dt>Mensaje</dt><dd style="white-space:pre-wrap"><?= e($L['mensaje'] ?: '—') ?></dd>
         <?php if ($L['proxima']): ?><dt>Próxima</dt><dd><?= $prox($L) ?></dd><?php endif; ?>
         <?php if ($L['venta']): ?><dt>Venta</dt><dd><b><?= e(eur($L['venta']['importe'])) ?></b> sin IVA · <?= e($L['venta']['servicios']) ?></dd>
-        <dt>Comisión</dt><dd><b><?= e(eur(com_eur((float)$L['venta']['importe']))) ?></b> (<?= com_pct((float)$L['venta']['importe']) ?> %) · <?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?></dd><?php endif; ?>
+        <dt>Comisión</dt><dd><b><?= e(eur(com_eur((float)$L['venta']['importe']))) ?></b> (<?= com_pct((float)$L['venta']['importe']) ?> %) · <?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?><br>
+          <?php if (!empty($L['venta']['cobrado'])): ?><span style="color:#15803D;font-weight:700">✓ Cobrada: el cliente pagó todo el <?= e(dia($L['venta']['cobrado'])) ?></span><?php else: ?><span style="color:#B45309;font-weight:700">Pendiente: se cobra cuando el cliente haya pagado todo</span><?php endif; ?>
+          <?php if ($me['admin']): ?><form method="post" style="margin-top:6px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="cobrado"><input type="hidden" name="id" value="<?= e($L['id']) ?>"><input type="hidden" name="v" value="<?= empty($L['venta']['cobrado']) ? '1' : '0' ?>"><button class="btn s"><?= empty($L['venta']['cobrado']) ? 'Marcar: el cliente ha pagado todo' : 'Desmarcar cobro' ?></button></form><?php endif; ?></dd><?php endif; ?>
         <?php if (!empty($L['motivo'])): ?><dt>Perdido por</dt><dd><?= e($L['motivo']) ?></dd><?php endif; ?></dl>
         <?php if ($edit): ?><details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Corregir datos</summary><form method="post"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="act" value="datos"><input type="hidden" name="id" value="<?= e($L['id']) ?>">
           <?php foreach (['nombre' => 'Nombre', 'empresa' => 'Empresa', 'telefono' => 'Teléfono', 'email' => 'Email', 'web' => 'Web'] as $k => $t): ?><label><?= $t ?></label><input name="<?= $k ?>" value="<?= e($L[$k]) ?>"><?php endforeach; ?>
@@ -340,12 +347,13 @@ const iv=document.getElementById('impv');if(iv){const c=()=>{const b=(v=>parseFl
 
 <?php elseif ($v === 'panel'):
     $mes = date('Y-m'); $ppl = array_merge($me['admin'] ? array_keys(array_filter($users, fn($u) => empty($u['desactivado']))) : [$me['id']]);
-    $st = function ($uid) use ($leads, $mes) { $r = ['asig' => 0, 'llam' => 0, 'llamMes' => 0, 'prop' => 0, 'gan' => 0, 'perd' => 0, 'eur' => 0.0, 'eurMes' => 0.0, 'com' => 0.0, 'comMes' => 0.0, 'late' => 0];
+    $st = function ($uid) use ($leads, $mes) { $r = ['asig' => 0, 'llam' => 0, 'llamMes' => 0, 'prop' => 0, 'gan' => 0, 'perd' => 0, 'eur' => 0.0, 'eurMes' => 0.0, 'com' => 0.0, 'comMes' => 0.0, 'pend' => 0.0, 'late' => 0];
         foreach ($leads as $L) {
             foreach ($L['acciones'] as $a) if ($a['usuario'] === $uid && in_array($a['tipo'], ['Llamada', 'Reunión (Meet)', 'Visita'], true)) { $r['llam']++; if (str_starts_with($a['fecha'], $mes)) $r['llamMes']++; }
             if ($L['asignado'] !== $uid) continue; $r['asig']++;
             if (in_array($L['estado'], ['propuesta', 'negociando'], true)) $r['prop']++;
-            if ($L['estado'] === 'ganado') { $r['gan']++; $b = (float)($L['venta']['importe'] ?? 0); $r['eur'] += $b; $r['com'] += com_eur($b); if (str_starts_with($L['venta']['fecha'] ?? '', $mes)) { $r['eurMes'] += $b; $r['comMes'] += com_eur($b); } }
+            if ($L['estado'] === 'ganado') { $r['gan']++; $b = (float)($L['venta']['importe'] ?? 0); $r['eur'] += $b; if (str_starts_with($L['venta']['fecha'] ?? '', $mes)) $r['eurMes'] += $b;
+                if (!empty($L['venta']['cobrado'])) { $r['com'] += com_eur($b); if (str_starts_with($L['venta']['cobrado'], $mes)) $r['comMes'] += com_eur($b); } else $r['pend'] += com_eur($b); }
             if ($L['estado'] === 'perdido') $r['perd']++;
             if (!empty($L['proxima']['fecha']) && substr($L['proxima']['fecha'], 0, 10) < date('Y-m-d') && !in_array($L['estado'], ['ganado', 'perdido'], true)) $r['late']++;
         } return $r; };
@@ -354,18 +362,18 @@ const iv=document.getElementById('impv');if(iv){const c=()=>{const b=(v=>parseFl
   <?php if ($me['admin']): ?><div class="grid g4" style="margin-bottom:18px">
     <div class="card kpi"><b><?= $tot ?></b><span>Solicitudes totales</span></div><div class="card kpi"><b><?= $libres ?></b><span>Sin asignar</span></div>
     <div class="card kpi"><b><?= count($gan) ?></b><span>Ventas cerradas</span></div><div class="card kpi"><b><?= e(number_format(array_sum(array_map(fn($L) => (float)($L['venta']['importe'] ?? 0), $gan)), 0, ',', '.')) ?> €</b><span>Facturado (sin IVA)</span></div></div><?php endif; ?>
-  <div class="tw"><table><thead><tr><th>Comercial</th><th>Clientes</th><th>Llamadas (mes)</th><th>Propuestas abiertas</th><th>Ganados</th><th>Perdidos</th><th>Conversión</th><th>Vendido (mes / total)</th><th>Comisión (mes / total)</th><th>Atrasados</th></tr></thead><tbody>
+  <div class="tw"><table><thead><tr><th>Comercial</th><th>Clientes</th><th>Llamadas (mes)</th><th>Propuestas abiertas</th><th>Ganados</th><th>Perdidos</th><th>Conversión</th><th>Vendido (mes / total)</th><th>Comisión a cobrar (mes / total)</th><th>Comisión pendiente</th><th>Atrasados</th></tr></thead><tbody>
   <?php foreach ($ppl as $uid): $r = $st($uid); $cerr = $r['gan'] + $r['perd']; ?><tr><td><b><?= e(uname($uid)) ?></b></td><td><?= $r['asig'] ?></td><td><?= $r['llamMes'] ?> <span class="hint">(<?= $r['llam'] ?>)</span></td><td><?= $r['prop'] ?></td><td><?= $r['gan'] ?></td><td><?= $r['perd'] ?></td>
-    <td><?= $cerr ? round($r['gan'] / $cerr * 100) . ' %' : '—' ?></td><td><?= e(number_format($r['eurMes'], 0, ',', '.')) ?> € / <?= e(number_format($r['eur'], 0, ',', '.')) ?> €</td><td><b><?= e(eur($r['comMes'])) ?></b> / <?= e(eur($r['com'])) ?></td><td class="<?= $r['late'] ? 'late' : '' ?>"><?= $r['late'] ?></td></tr><?php endforeach;
-  if (!$ppl): ?><tr><td colspan="10" class="hint" style="padding:22px">Aún no hay comerciales. Invítalos desde «Equipo».</td></tr><?php endif; ?></tbody></table></div>
-  <?php $vm = array_filter($leads, fn($L) => $L['estado'] === 'ganado' && str_starts_with($L['venta']['fecha'] ?? '', $mes) && ($me['admin'] || ($L['venta']['usuario'] ?? $L['asignado']) === $me['id'])); usort($vm, fn($a, $b) => strcmp($b['venta']['fecha'], $a['venta']['fecha'])); ?>
+    <td><?= $cerr ? round($r['gan'] / $cerr * 100) . ' %' : '—' ?></td><td><?= e(number_format($r['eurMes'], 0, ',', '.')) ?> € / <?= e(number_format($r['eur'], 0, ',', '.')) ?> €</td><td><b><?= e(eur($r['comMes'])) ?></b> / <?= e(eur($r['com'])) ?></td><td class="hint"><?= e(eur($r['pend'])) ?></td><td class="<?= $r['late'] ? 'late' : '' ?>"><?= $r['late'] ?></td></tr><?php endforeach;
+  if (!$ppl): ?><tr><td colspan="11" class="hint" style="padding:22px">Aún no hay comerciales. Invítalos desde «Equipo».</td></tr><?php endif; ?></tbody></table></div>
+  <?php $vm = array_filter($leads, fn($L) => $L['estado'] === 'ganado' && (empty($L['venta']['cobrado']) || str_starts_with($L['venta']['cobrado'], $mes) || str_starts_with($L['venta']['fecha'] ?? '', $mes)) && ($me['admin'] || ($L['venta']['usuario'] ?? $L['asignado']) === $me['id'])); usort($vm, fn($a, $b) => strcmp($b['venta']['fecha'], $a['venta']['fecha'])); ?>
   <div class="grid g2" style="margin-top:18px">
-  <div class="card"><h3 style="margin-bottom:10px">Ventas y comisiones del mes</h3>
+  <div class="card"><h3 style="margin-bottom:4px">Ventas y comisiones</h3><p class="hint" style="margin-bottom:10px">Ventas de este mes y las que siguen pendientes. La comisión se cobra cuando el cliente ha pagado todo.</p>
     <?php if (!$vm): ?><p class="hint">Aún no hay ventas este mes. Cuando marques un cliente como «Ganado» con su importe, aparecerá aquí con su comisión.</p><?php else: ?>
-    <div class="tw"><table><thead><tr><th>Fecha</th><th>Cliente</th><?php if ($me['admin']): ?><th>Comercial</th><?php endif; ?><th>Venta sin IVA</th><th>%</th><th>Comisión</th></tr></thead><tbody>
-    <?php foreach ($vm as $L): $b = (float)$L['venta']['importe']; ?><tr><td><?= e(dia($L['venta']['fecha'])) ?></td><td><a href="./?v=ficha&id=<?= e($L['id']) ?>"><?= e($L['empresa'] ?: $L['nombre']) ?></a></td><?php if ($me['admin']): ?><td><?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?></td><?php endif; ?><td><?= e(eur($b)) ?></td><td><?= com_pct($b) ?> %</td><td><b><?= e(eur(com_eur($b))) ?></b></td></tr><?php endforeach; ?>
+    <div class="tw"><table><thead><tr><th>Fecha</th><th>Cliente</th><?php if ($me['admin']): ?><th>Comercial</th><?php endif; ?><th>Venta sin IVA</th><th>%</th><th>Comisión</th><th>Estado</th></tr></thead><tbody>
+    <?php foreach ($vm as $L): $b = (float)$L['venta']['importe']; ?><tr><td><?= e(dia($L['venta']['fecha'])) ?></td><td><a href="./?v=ficha&id=<?= e($L['id']) ?>"><?= e($L['empresa'] ?: $L['nombre']) ?></a></td><?php if ($me['admin']): ?><td><?= e(uname($L['venta']['usuario'] ?? $L['asignado'])) ?></td><?php endif; ?><td><?= e(eur($b)) ?></td><td><?= com_pct($b) ?> %</td><td><b><?= e(eur(com_eur($b))) ?></b></td><td><?= !empty($L['venta']['cobrado']) ? '<span style="color:#15803D;font-weight:700">Cobrada ' . e(dia($L['venta']['cobrado'])) . '</span>' : '<span style="color:#B45309;font-weight:700">Pendiente de pago del cliente</span>' ?></td></tr><?php endforeach; ?>
     </tbody></table></div><?php endif; ?></div>
-  <div class="card"><h3 style="margin-bottom:6px">Calcula tu comisión</h3><p class="hint">Se calcula por cada venta, sobre el importe sin IVA.</p>
+  <div class="card"><h3 style="margin-bottom:6px">Calcula tu comisión</h3><p class="hint">Se calcula por cada venta, sobre el importe sin IVA, y se cobra cuando el cliente ha pagado todo.</p>
     <ul style="font-size:14px;color:var(--mut);padding-left:18px;margin:10px 0"><li>Hasta 300 € → <b>10 %</b></li><li>Más de 300 € → <b>15 %</b></li><li>Más de 750 € → <b>20 %</b></li></ul>
     <label>Importe de la venta (€, sin IVA)</label><input id="cbase" inputmode="decimal" placeholder="550">
     <div id="cres" style="margin-top:10px;font-size:20px;font-weight:700"></div></div></div>
