@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "pagina-web-peluqueria",
+      "title": "Página web para peluquería: qué debe tener para llenar la agenda",
+      "description": "Qué debe tener una página web para peluquería en España: reserva de citas, servicios y precios, fotos, ficha de Google, reseñas y lo legal (cookies y RGPD).",
+      "category": "Pymes",
+      "date": "2026-12-03",
+      "publish_at": "2026-12-04T08:20:09+00:00",
+      "status": "pendiente",
+      "rev": 1
+    },
+    {
       "slug": "diseno-web-alzira",
       "title": "Diseño web en Alzira: guía para negocios de La Ribera",
       "description": "Diseño web en Alzira y La Ribera: qué web necesita tu negocio, qué debe incluir el presupuesto, 8 preguntas para comparar y cómo salir en Google.",
