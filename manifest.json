@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "diseno-web-alcoy",
+      "title": "Diseño web en Alcoy: guía para negocios de l'Alcoià",
+      "description": "Diseño web en Alcoy: qué tipo de web necesita tu negocio, webs industriales con catálogo e idiomas, qué pedir en el presupuesto y cómo salir en Google.",
+      "category": "Pymes",
+      "date": "2026-12-07",
+      "publish_at": "2026-12-08T08:19:12+00:00",
+      "status": "pendiente",
+      "rev": 1
+    },
+    {
       "slug": "pagina-web-peluqueria",
       "title": "Página web para peluquería: qué debe tener para llenar la agenda",
       "description": "Qué debe tener una página web para peluquería en España: reserva de citas, servicios y precios, fotos, ficha de Google, reseñas y lo legal (cookies y RGPD).",
