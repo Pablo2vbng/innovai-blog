@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "pagina-web-restaurante",
+      "title": "Página web para restaurante: qué debe tener para llenar mesas",
+      "description": "Qué debe tener una página web para restaurante en España: carta con alérgenos, reservas, pedidos sin comisiones, ficha de Google, reseñas, RGPD y cookies.",
+      "category": "Pymes",
+      "date": "2026-12-10",
+      "publish_at": "2026-12-11T08:25:05+00:00",
+      "status": "pendiente",
+      "rev": 1
+    },
+    {
       "slug": "diseno-web-alcoy",
       "title": "Diseño web en Alcoy: guía para negocios de l'Alcoià",
       "description": "Diseño web en Alcoy: qué tipo de web necesita tu negocio, webs industriales con catálogo e idiomas, qué pedir en el presupuesto y cómo salir en Google.",
@@ -103,12 +113,12 @@
     {
       "slug": "tarjeta-nfc-resenas-google",
       "title": "Tarjetas NFC para reseñas de Google: qué son y cómo usarlas",
-      "description": "Tarjetas NFC para reseñas de Google: qué son, tipos (tarjeta, soporte y pegatina), qué móviles las leen, cómo configurarlas paso a paso y normas de Google.",
+      "description": "Tarjetas NFC para reseñas de Google: el cliente acerca el móvil y valora tu negocio sin app. Cómo configurarlas y qué comprobar antes de comprar.",
       "category": "Pymes",
-      "date": "2026-11-23",
-      "publish_at": "2026-11-23T14:35:16+00:00",
-      "status": "aprobado",
-      "rev": 3
+      "date": "2026-12-10",
+      "publish_at": "2026-12-11T08:25:05+00:00",
+      "status": "pendiente",
+      "rev": 4
     },
     {
       "slug": "verifactu-2028-pymes-autonomos",
