@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "diseno-web-xabia",
+      "title": "Diseño web en Xàbia (Jávea): guía para negocios locales",
+      "description": "Diseño web en Xàbia (Jávea): qué web necesita tu negocio, cómo hacerla en varios idiomas para clientes extranjeros y qué pedir en el presupuesto.",
+      "category": "Pymes",
+      "date": "2026-12-21",
+      "publish_at": "2026-12-21T11:52:16+00:00",
+      "status": "aprobado",
+      "rev": 1
+    },
+    {
       "slug": "pagina-web-fisioterapeuta",
       "title": "Página web para fisioterapeuta: qué debe tener en España",
       "description": "Qué debe tener una página web para fisioterapeuta en España: citas online, número de colegiado, datos de salud (RGPD), tratamientos sin promesas y ficha de Google.",
