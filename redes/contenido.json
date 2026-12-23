@@ -1,0 +1,86 @@
+{
+  "p17": [
+    {"tag": "PROPÓSITOS 2027", "t1": "Hay propósitos que", "t2": "sí se cumplen", "sub": "Este año, que ningún cliente se vaya porque nadie le contestó."},
+    {"tag": "INÉS · AGENTE DE IA", "t1": "Atiende tu WhatsApp,", "t2": "tu web y tu teléfono", "sub": "Resuelve las dudas de tus clientes cuando tú no puedes."},
+    {"tag": "CITAS", "t1": "Y apunta las citas", "t2": "por ti", "sub": "Consulta tu agenda y deja la cita reservada."},
+    {"tag": "2027", "t1": "Empieza el año", "t2": "sin perder clientes", "sub": "Te lo enseñamos en una demostración gratuita.", "cta": ["Comenta", "2027"]}
+  ],
+  "p18": [
+    {"tag": "UN REGALO DE FIN DE AÑO", "t1": "Dos herramientas", "t2": "gratis para tu negocio", "sub": "Sin registro y sin coste."},
+    {"tag": "HERRAMIENTA 1", "t1": "Generador de", "t2": "códigos QR", "sub": "Crea códigos QR para tu negocio.", "cta": ["Gratis", "qrcreator.innovai.es"]},
+    {"tag": "HERRAMIENTA 2", "t1": "Enlaces directos", "t2": "a WhatsApp", "sub": "Que tus clientes te escriban con un toque.", "cta": ["Gratis", "whatsapplink.innovai.es"]},
+    {"tag": "FELIZ 2027", "t1": "Sin registro.", "t2": "Sin coste.", "sub": "Que os sean útiles.", "cta": ["Los enlaces", "en la bio"]}
+  ],
+  "p19": [
+    {"tag": "ENERO", "t1": "Enero es el mejor momento", "t2": "para ordenar el negocio", "sub": "3 automatizaciones sencillas que te quitan trabajo desde la primera semana."},
+    {"tag": "AUTOMATIZACIÓN 1", "big": "01", "t1": "Recordatorios", "t2": "de cita", "sub": "Tus clientes reciben el aviso sin que tengas que acordarte."},
+    {"tag": "AUTOMATIZACIÓN 2", "big": "02", "t1": "Respuestas a", "t2": "preguntas frecuentes", "sub": "Horario, ubicación o servicios: respondidas al momento."},
+    {"tag": "AUTOMATIZACIÓN 3", "big": "03", "t1": "Seguimiento de", "t2": "presupuestos", "sub": "Un recordatorio a quien pidió presupuesto y aún no ha contestado."},
+    {"tag": "LLAVE EN MANO", "t1": "Lo dejamos", "t2": "funcionando nosotros", "sub": "Te decimos por cuál empezar.", "cta": ["Comenta", "ENERO"]}
+  ],
+  "p20": [
+    {"tag": "INÉS · CITAS", "t1": "Así agenda Inés", "t2": "una cita por WhatsApp", "sub": "Un ejemplo de conversación."},
+    {"tag": "EL CLIENTE PREGUNTA", "chat": [["c", "¿Tenéis hueco el martes por la tarde?"]]},
+    {"tag": "INÉS CONSULTA TU AGENDA", "chat": [["c", "¿Tenéis hueco el martes por la tarde?"], ["i", "El martes tengo libre a las 17:00 o a las 18:30. ¿Cuál te va mejor?"]]},
+    {"tag": "Y DEJA LA CITA APUNTADA", "chat": [["c", "A las 18:30."], ["i", "Hecho. Te enviaré un recordatorio el día antes."]]},
+    {"tag": "TU AGENDA REAL", "t1": "Sin llamadas,", "t2": "sin esperas", "sub": "Y sin errores al apuntar: Inés consulta la agenda real de tu negocio."},
+    {"tag": "DEMOSTRACIÓN", "t1": "Te la enseñamos", "t2": "funcionando", "sub": "Mira cómo atendería a tus clientes.", "cta": ["Comenta", "CITA"]}
+  ],
+  "p21": [
+    {"tag": "SEO LOCAL", "t1": "¿Apareces cuando buscan", "t2": "«cerca de mí»?", "sub": "Google enseña solo unos pocos negocios. La pregunta es si estás entre ellos."},
+    {"tag": "FICHA DE GOOGLE", "t1": "Tu ficha de Google,", "t2": "completa y al día", "sub": "Horario, fotos, servicios y reseñas contestadas."},
+    {"tag": "TU WEB", "t1": "Una web que diga", "t2": "qué haces y dónde", "sub": "Para que te encuentren en tu zona: Vall d'Albaida, La Costera, La Safor y alrededores."},
+    {"tag": "REVISIÓN", "t1": "Revisamos", "t2": "cómo apareces", "sub": "Y te decimos qué mejorar.", "cta": ["Comenta", "GOOGLE"]}
+  ],
+  "p22": [
+    {"tag": "MITOS SOBRE TENER WEB", "t1": "¿Te suena", "t2": "alguno?", "sub": "Tres frases que escuchamos a menudo."},
+    {"tag": "MITO 1", "t1": "«Ya tengo", "t2": "Instagram»", "sub": "Las redes no son tuyas; tu web, sí, y Google la encuentra."},
+    {"tag": "MITO 2", "t1": "«Es muy", "t2": "complicado»", "sub": "Para eso estamos: lo hacemos todo nosotros."},
+    {"tag": "MITO 3", "t1": "«No la va a ver", "t2": "nadie»", "sub": "Con la ficha de Google y la web bien trabajadas, te encuentra quien te busca."},
+    {"tag": "TU WEB", "t1": "Tu web es la base", "t2": "de tu presencia", "sub": "Es tuya, aparece en Google y convierte visitas en clientes.", "cta": ["Comenta", "WEB"]}
+  ],
+  "p23": [
+    {"tag": "RESEÑAS DE GOOGLE", "t1": "Tus respuestas", "t2": "también se leen", "sub": "3 consejos sencillos para responder a las reseñas."},
+    {"tag": "CONSEJO 1", "big": "01", "t1": "Agradece", "t2": "siempre", "sub": "Con el nombre del cliente si puedes."},
+    {"tag": "CONSEJO 2", "big": "02", "t1": "Ante una crítica,", "t2": "con calma", "sub": "Reconoce, explica y ofrece una solución."},
+    {"tag": "CONSEJO 3", "big": "03", "t1": "Responde", "t2": "pronto", "sub": "Tus futuros clientes leen las reseñas y tus respuestas."},
+    {"tag": "PARA TENERLO A MANO", "t1": "Agradece, calma", "t2": "y rapidez", "sub": "Tres pautas que funcionan en cualquier negocio.", "cta": ["Guarda", "esta publicación"]}
+  ],
+  "p24": [
+    {"tag": "UN DÍA CON INÉS", "t1": "Un día normal", "t2": "con Inés", "sub": "Un ejemplo de lo que puede hacer por tu negocio."},
+    {"tag": "MAÑANA", "t1": "Contesta", "t2": "consultas", "sub": "Mientras tú atiendes a tus clientes."},
+    {"tag": "TARDE", "t1": "Agenda citas", "t2": "en tu calendario", "sub": "Ofrece los huecos libres y deja la cita apuntada."},
+    {"tag": "NOCHE", "t1": "Atiende a quien", "t2": "escribe de noche", "sub": "Nadie se queda sin respuesta."},
+    {"tag": "7 DÍAS GRATIS", "t1": "Tú solo revisas", "t2": "la agenda", "sub": "Te contamos cómo probarla 7 días gratis.", "cta": ["Comenta", "INÉS"]}
+  ],
+  "p25": [
+    {"tag": "GARANTÍA", "t1": "Confiamos en", "t2": "lo que hacemos", "sub": "Todos nuestros servicios tienen garantía de devolución a 30 días."},
+    {"tag": "30 DÍAS", "t1": "Si no estás satisfecho,", "t2": "te devolvemos el dinero", "sub": "Con las condiciones claras desde el presupuesto."},
+    {"tag": "DEMOSTRACIÓN GRATUITA", "t1": "Empieza con una", "t2": "demostración gratuita", "sub": "Te enseñamos tu caso, sin compromiso.", "cta": ["Reserva", "enlace en la bio"]}
+  ],
+  "p26": [
+    {"tag": "TARJETA NFC", "t1": "Reseñas y seguidores", "t2": "con la misma tarjeta", "sub": "Una tarjeta con dos caras para tu mostrador."},
+    {"tag": "CARA 1", "t1": "Reseñas", "t2": "en Google", "sub": "Tus clientes acercan el móvil y dejan su reseña."},
+    {"tag": "CARA 2", "t1": "Seguidores", "t2": "en Instagram", "sub": "Tus clientes acercan el móvil y siguen tu perfil."},
+    {"tag": "NFC O QR", "t1": "Con NFC", "t2": "o con el QR", "sub": "Funciona acercando el móvil o escaneando el código. Te la enviamos programada."},
+    {"tag": "TIENDA", "t1": "Para negocios", "t2": "con mostrador", "sub": "Disponible en la tienda de innovai.es.", "cta": ["Tienda", "enlace en la bio"]}
+  ],
+  "p27": [
+    {"tag": "REGISTRO HORARIO", "t1": "El registro de jornada", "t2": "es obligatorio", "sub": "Desde 2019, para las empresas con trabajadores."},
+    {"tag": "FICHAJE DIGITAL", "t1": "Cada entrada y salida,", "t2": "registrada", "sub": "Tu equipo ficha desde el móvil."},
+    {"tag": "INFORMES", "t1": "Saca el informe", "t2": "cuando te lo pidan", "sub": "Todo guardado y exportable para tu gestoría o una inspección."},
+    {"tag": "DEMOSTRACIÓN", "t1": "Te enseñamos", "t2": "cómo funciona", "sub": "En una demostración gratuita.", "cta": ["Comenta", "FICHAJE"]}
+  ],
+  "p28": [
+    {"tag": "ANTES DE PEDIR PRESUPUESTO", "t1": "4 cosas que tener claras", "t2": "antes de pedir tu web", "sub": "Tu presupuesto será más ajustado y el proyecto irá más rápido."},
+    {"tag": "PASO 1", "big": "01", "t1": "Qué quieres", "t2": "conseguir", "sub": "Que te encuentren, que reserven o vender."},
+    {"tag": "PASO 2", "big": "02", "t1": "Los", "t2": "textos", "sub": "Qué haces, para quién y por qué tú."},
+    {"tag": "PASO 3", "big": "03", "t1": "Las", "t2": "fotos", "sub": "Reales, si es posible."},
+    {"tag": "PASO 4", "big": "04", "t1": "El", "t2": "dominio", "sub": "La dirección de tu web."},
+    {"tag": "¿NO LO TIENES CLARO?", "t1": "Lo definimos", "t2": "contigo", "sub": "En una demostración gratuita.", "cta": ["Comenta", "WEB"]}
+  ],
+  "p29": [
+    {"tag": "DEMOSTRACIÓN GRATUITA", "t1": "¿Quieres ver cómo funcionaría", "t2": "en tu negocio?", "sub": "Agente de IA, web o automatización: te enseñamos tu caso."},
+    {"tag": "SIN COMPROMISO", "t1": "Reserva tu", "t2": "demostración", "sub": "De lunes a viernes por la tarde o sábados por la mañana. Te preparamos un presupuesto a medida.", "cta": ["Reserva", "enlace en la bio"]}
+  ]
+}
