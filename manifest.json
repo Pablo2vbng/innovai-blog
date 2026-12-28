@@ -1,6 +1,16 @@
 {
   "posts": [
     {
+      "slug": "diseno-web-oliva",
+      "title": "Diseño web en Oliva (Valencia): guía para negocios locales",
+      "description": "Diseño web en Oliva (Valencia): qué web necesita tu negocio, cómo evitar que Google te confunda con otras «Olivas» y qué pedir en el presupuesto.",
+      "category": "Pymes",
+      "date": "2026-12-28",
+      "publish_at": "2026-12-28T11:47:05+00:00",
+      "status": "aprobado",
+      "rev": 1
+    },
+    {
       "slug": "tarjeta-visita-nfc",
       "title": "Tarjeta de visita NFC: qué es, cómo funciona y si te compensa",
       "description": "Tarjeta de visita NFC explicada para autónomos: cómo funciona con iPhone y Android, qué enlazar, cómo configurarla y en qué fijarte al comprarla en España.",
